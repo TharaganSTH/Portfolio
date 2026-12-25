@@ -563,8 +563,10 @@ import "./App.css";
 import "./styles/portrait-reveal.css";
 import "./styles/developer-mode.css";
 import "./styles/scroll-progress.css";
+import "./styles/developer-workspace.css";
 
 import Navbar from "./components/Navbar";
+import CircuitBackplane from "./components/CircuitBackplane";
 import Header from "./components/Header";
 import Skills from "./components/Skills";
 import Projects from "./components/Projects";
@@ -610,6 +612,7 @@ function App() {
       <div className="portfolio-content" inert={Boolean(transition) || loading}>
         <Navbar activeSection={activeSection} mode={mode} onSwitch={switchMode} />
         <main>
+          {developer && <CircuitBackplane />}
           <Header mode={mode} ready={!loading && !transition} onSwitch={switchMode} />
           <CareerProfile />
           <CurrentlyLearning />
@@ -621,7 +624,7 @@ function App() {
           {developer && <EngineeringLab />}
           <Contact />
         </main>
-        <Footer />
+        <Footer mode={mode} onSwitch={switchMode} />
         <ScrollProgress mode={mode} progressRef={progressRef} />
       </div>
       <ModeTransition transition={transition} />

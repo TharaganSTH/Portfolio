@@ -1,3 +1,5 @@
+import SystemLog from "./SystemLog";
+
 const experiences = [
   {
     role: "Implant Trainee",
@@ -9,6 +11,7 @@ const experiences = [
       "Maintained technical documentation using Microsoft Word.",
       "Managed version-controlled documentation and queries using GitHub.",
     ],
+    logChannels: ["REPORT", "DATA", "DOCS", "VCS"],
     tags: ["GitHub", "Testing", "Excel", "Word"]
   },
   {
@@ -22,6 +25,7 @@ const experiences = [
       "Used GitHub for version control and team collaboration.",
       "Supported testing, bug fixing, and deployment preparation.",
     ],
+    logChannels: ["UI", "API", "DATA", "VCS", "QA"],
     tags: ["React", "FastAPI", "GitHub", "Testing"]
   },
   {
@@ -34,6 +38,7 @@ const experiences = [
       "Worked on e-commerce features using WooCommerce.",
       "Created website reports and project plans for clients.",
     ],
+    logChannels: ["WEB", "UI", "COMMERCE", "PLAN"],
     tags: ["WordPress", "WooCommerce", "Javascript", "CSS", "Web Development"]
   },
 ];
@@ -44,6 +49,7 @@ function Experience({ mode }) {
       <p className="section-label">Career</p>
       <h2>{mode === "developer" ? "Experience / System Log" : "Professional Experience"}</h2>
 
+      {mode === "developer" ? <SystemLog experiences={experiences} /> : (
       <div className="timeline-list">
         {experiences.map((exp) => (
           <div className="timeline-card" key={exp.role}>
@@ -70,8 +76,10 @@ function Experience({ mode }) {
           </div>
         ))}
       </div>
+      )}
     </section>
   );
 }
 
 export default Experience;
+

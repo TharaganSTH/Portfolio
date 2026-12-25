@@ -8,7 +8,10 @@
 
 // export default Footer;
 
-function Footer() {
+import DeveloperFooter from "./DeveloperFooter";
+
+function Footer({ mode, onSwitch }) {
+  if (mode === "developer") return <DeveloperFooter onSwitch={onSwitch} />;
   return (
     <footer id="footer">
       <div className="footer-content">

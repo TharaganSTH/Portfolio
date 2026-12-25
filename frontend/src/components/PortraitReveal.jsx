@@ -1,5 +1,6 @@
 import formalImage from "../assets/My pic.jpg";
 import developerImage from "../assets/My pic.png";
+import PortraitHUD from "./PortraitHUD";
 import usePortraitHold, { BLEED_START } from "../hooks/usePortraitHold";
 
 function holdMessage(progress) {
@@ -61,9 +62,11 @@ export default function PortraitReveal({ mode, ready, onSwitch }) {
           <span className="hold-scale"><span>0</span><span>50</span><span>{Math.round(progress * 100)}%</span></span>
         </span>
       </button>
+      {developer && <PortraitHUD portrait={portrait} />}
       <p id="portrait-hint" className="portrait-hint">
         {developer ? "Engineering profile · Return to professional" : "Press & hold to reveal"}
       </p>
     </div>
   );
 }
+

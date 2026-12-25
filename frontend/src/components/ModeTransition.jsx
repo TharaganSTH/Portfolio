@@ -1,5 +1,8 @@
+import DeveloperBoot from "./DeveloperBoot";
+
 export default function ModeTransition({ transition }) {
   if (!transition) return null;
+  if (transition.target === "developer") return <DeveloperBoot transition={transition} />;
   const { target, stage, reduced } = transition;
   const identity = stage === "identity";
   return (
@@ -18,3 +21,4 @@ export default function ModeTransition({ transition }) {
     </div>
   );
 }
+

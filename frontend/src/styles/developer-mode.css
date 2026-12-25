@@ -267,7 +267,8 @@ html[data-mode="developer"] {
 [data-mode="developer"] .footer-label { color: var(--signal-green); }
 
 .engineering-lab { position: relative; overflow: hidden; }
-.lab-grid { max-width: 1100px; margin: auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 240px); align-items: start; gap: 20px; text-align: left; }
+.lab-grid { max-width: 1100px; margin: auto; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 20px; text-align: left; }
+.lab-grid--with-rev { grid-template-columns: minmax(0, 1fr) minmax(0, 240px); }
 .lab-panel { padding: clamp(18px, 3vw, 30px); }
 .lab-note { color: var(--muted); font-size: 13px; margin: 8px 0 18px; }
 /* Compact, optional motorsport interaction; the IoT project remains the focus. */
@@ -333,7 +334,7 @@ html[data-mode="developer"] {
   #navbar { padding: 10px 16px; }
   #navbar ul { overflow: visible; flex-wrap: wrap; white-space: normal; justify-content: center; padding: 0 0 6px; gap: 10px 18px; }
   .nav-link { flex-shrink: 0; }
-  .lab-grid { grid-template-columns: minmax(0, 1fr); }
+  .lab-grid, .lab-grid--with-rev { grid-template-columns: minmax(0, 1fr); }
   .rev-demo { justify-self: center; }
   [data-mode="developer"] #header { padding-top: max(145px, calc(var(--nav-height, 100px) + 35px)); }
   [data-mode="developer"] .section { padding-block: 56px; }

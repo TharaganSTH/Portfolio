@@ -1,0 +1,88 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { createServer } from "vite";
+import { transitionTiming, DEVELOPER_BOOT_STAGES } from "../src/data/modeTransition.js";
+import projectArchitecture from "../src/data/projectArchitecture.js";
+
+test("transition milestones are ordered and swap before the name is shown", () => {
+  for (const target of ["developer", "professional"]) {
+    for (const reduced of [false, true]) {
+      const timing = transitionTiming(target, reduced);
+      assert.ok(timing.swapAt > 0 && timing.swapAt < timing.duration);
+      assert.ok(timing.stages.every((stage, index) => index === 0 || stage.at > timing.stages[index - 1].at));
+      assert.ok(timing.stages.at(-1).at < timing.duration);
+      assert.ok(timing.swapAt < timing.stages.find((stage) => stage.id === "identity").at);
+    }
+  }
+  assert.deepEqual(DEVELOPER_BOOT_STAGES.map((stage) => stage.id), ["boot", "mount", "identity", "online"]);
+  assert.equal(DEVELOPER_BOOT_STAGES.at(-1).progress, 100);
+});
+
+test("all five projects have a complete conceptual architecture", () => {
+  assert.equal(Object.keys(projectArchitecture).length, 5);
+  for (const architecture of Object.values(projectArchitecture)) {
+    assert.ok(architecture.stages.length >= 3);
+    assert.ok(architecture.stages.every((stage) => stage.title && stage.role && stage.description));
+    assert.ok(architecture.input && architecture.processing && architecture.output && architecture.checks.length >= 3);
+  }
+});
+
+test("developer-only views render without changing professional content", async (t) => {
+  const vite = await createServer({ server: { middlewareMode: true, ws: false }, appType: "custom" });
+  t.after(() => vite.close());
+  async function render(name, props = {}) {
+    const { default: Component } = await vite.ssrLoadModule("/src/components/" + name + ".jsx");
+    return renderToStaticMarkup(React.createElement(Component, props));
+  }
+
+  await t.test("project reports", async () => {
+    const developer = await render("Projects", { mode: "developer" });
+    const professional = await render("Projects", { mode: "professional" });
+    assert.equal((developer.match(/class="architecture-report"/g) || []).length, 5);
+    assert.equal((developer.match(/Engineering checks to verify/g) || []).length, 5);
+    assert.ok(!professional.includes("architecture-report"));
+    assert.ok(professional.includes("Disease NER"));
+  });
+
+  await t.test("career log", async () => {
+    const developer = await render("Experience", { mode: "developer" });
+    const professional = await render("Experience", { mode: "professional" });
+    assert.equal((developer.match(/class="system-log-entry"/g) || []).length, 3);
+    assert.equal((developer.match(/class="log-channel"/g) || []).length, 13);
+    assert.ok(developer.indexOf("AccuTech") < developer.indexOf("Rockland"));
+    assert.ok(professional.includes("timeline-list") && !professional.includes("system-log"));
+  });
+
+  await t.test("mode-specific footer and disabled rev demo", async () => {
+    const footer = await render("Footer", { mode: "developer", onSwitch: () => {} });
+    assert.ok(footer.includes("Exit Developer Mode") && footer.includes("React / Vite"));
+    assert.ok((await render("Footer", { mode: "professional" })).includes("build something meaningful."));
+    const lab = await render("EngineeringLab");
+    assert.ok(lab.includes("Connected systems") && !lab.includes("rev-pedal"));
+  });
+
+  await t.test("portrait HUD is developer-only", async () => {
+    const props = { ready: true, onSwitch: () => {} };
+    const developer = await render("PortraitReveal", { ...props, mode: "developer" });
+    const professional = await render("PortraitReveal", { ...props, mode: "professional" });
+    assert.ok(developer.includes("portrait-hud") && developer.includes("PROFILE FRAME"));
+    assert.ok(!professional.includes("portrait-hud"));
+  });
+
+  await t.test("all developer boot stages and the original professional return", async () => {
+    for (const stage of DEVELOPER_BOOT_STAGES) {
+      const transition = { target: "developer", stage: stage.id, reduced: false, duration: 2850 };
+      const markup = await render("ModeTransition", { transition });
+      assert.ok(markup.includes("developer-boot") && markup.includes(stage.progress + "%"));
+      if (["identity", "online"].includes(stage.id)) {
+        assert.ok(markup.includes("Tharagan") && markup.includes("Sivanesathurai."));
+      } else {
+        assert.ok(!markup.includes("boot-identity"));
+      }
+    }
+    const professional = await render("ModeTransition", { transition: { target: "professional", stage: "identity", reduced: false, duration: 1850 } });
+    assert.ok(professional.includes("Professional workspace ready") && !professional.includes("developer-boot"));
+  });
+});
