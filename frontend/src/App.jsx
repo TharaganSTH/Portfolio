@@ -1,3 +1,4 @@
+// Previous implementation retained for reference.
 // import { useState, useEffect } from 'react'
 // import reactLogo from './assets/react.svg'
 // import viteLogo from './assets/vite.svg'
@@ -299,32 +300,32 @@
 
 
 
-import { useState, useEffect } from "react";
-import "./App.css";
+// import { useState, useEffect } from "react";
+// import "./App.css";
 
-import Navbar from "./components/Navbar";
-import Header from "./components/Header";
-import Skills from "./components/Skills";
-import Projects from "./components/Projects";
-import Contact from "./components/Contact";
-import Footer from "./components/Footer";
-import Experience from "./components/Experience";
-import Education from "./components/Education";
-import Activities from "./components/Activities";
-import CareerProfile from "./components/CareerProfile";
-import CurrentlyLearning from "./components/CurrentlyLearning"
+// import Navbar from "./components/Navbar";
+// import Header from "./components/Header";
+// import Skills from "./components/Skills";
+// import Projects from "./components/Projects";
+// import Contact from "./components/Contact";
+// import Footer from "./components/Footer";
+// import Experience from "./components/Experience";
+// import Education from "./components/Education";
+// import Activities from "./components/Activities";
+// import CareerProfile from "./components/CareerProfile";
+// import CurrentlyLearning from "./components/CurrentlyLearning"
 
-function App() {
-  const [activeSection, setActiveSection] = useState("header");
-  const [loading, setLoading] = useState(true);
+// function App() {
+//   const [activeSection, setActiveSection] = useState("header");
+//   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setLoading(false);
-    }, 2000);
+//   useEffect(() => {
+//     const timer = setTimeout(() => {
+//       setLoading(false);
+//     }, 2000);
 
-    return () => clearTimeout(timer);
-  }, []);
+//     return () => clearTimeout(timer);
+//   }, []);
 
   // useEffect(() => {
   //   const sections = document.querySelectorAll("section[id]");
@@ -442,90 +443,156 @@ function App() {
   //   };
   // }, []);
 
-  useEffect(() => {
-    const sections = document.querySelectorAll("section[id]");
+//   useEffect(() => {
+//     const sections = document.querySelectorAll("section[id]");
 
     // -----------------------------
     // Active Navbar Highlight
     // -----------------------------
-    const updateActiveSection = () => {
-      const checkLine = window.innerHeight * 0.4;
+//     const updateActiveSection = () => {
+//       const checkLine = window.innerHeight * 0.4;
 
-      let currentSection = "header";
+//       let currentSection = "header";
 
-      sections.forEach((section) => {
-        const rect = section.getBoundingClientRect();
+//       sections.forEach((section) => {
+//         const rect = section.getBoundingClientRect();
 
-        if (rect.top <= checkLine && rect.bottom >= checkLine) {
-          currentSection = section.id;
-        }
-      });
+//         if (rect.top <= checkLine && rect.bottom >= checkLine) {
+//           currentSection = section.id;
+//         }
+//       });
 
-      setActiveSection(currentSection);
-    };
+//       setActiveSection(currentSection);
+//     };
 
     // -----------------------------
     // Scroll Progress Bar
     // -----------------------------
-    const updateScrollProgress = () => {
-      const progressBar = document.getElementById("scroll-progress");
+//     const updateScrollProgress = () => {
+//       const progressBar = document.getElementById("scroll-progress");
 
-      if (!progressBar) return;
+//       if (!progressBar) return;
 
-      const scrollTop = window.scrollY;
-      const docHeight =
-        document.documentElement.scrollHeight - window.innerHeight;
+//       const scrollTop = window.scrollY;
+//       const docHeight =
+//         document.documentElement.scrollHeight - window.innerHeight;
 
-      const progress = (scrollTop / docHeight) * 100;
+//       const progress = (scrollTop / docHeight) * 100;
 
-      progressBar.style.width = `${progress}%`;
-    };
+//       progressBar.style.width = `${progress}%`;
+//     };
 
     // -----------------------------
     // Combined Scroll Handler
     // -----------------------------
-    const handleScroll = () => {
-      updateActiveSection();
-      updateScrollProgress();
-    };
+//     const handleScroll = () => {
+//       updateActiveSection();
+//       updateScrollProgress();
+//     };
 
     // Initial run
-    handleScroll();
+//     handleScroll();
 
     // Scroll listener
-    window.addEventListener("scroll", handleScroll);
+//     window.addEventListener("scroll", handleScroll);
 
     // -----------------------------
     // Reveal Animation
     // -----------------------------
-    const revealElements = document.querySelectorAll(
-      ".section, .skill, .project, .timeline-card, .education-card, .activity-card"
-    );
+//     const revealElements = document.querySelectorAll(
+//       ".section, .skill, .project, .timeline-card, .education-card, .activity-card"
+//     );
 
-    const revealObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("reveal-visible");
-          }
-        });
-      },
-      {
-        rootMargin: "0px 0px -15% 0px",
-        threshold: 0.05,
-      }
-    );
+//     const revealObserver = new IntersectionObserver(
+//       (entries) => {
+//         entries.forEach((entry) => {
+//           if (entry.isIntersecting) {
+//             entry.target.classList.add("reveal-visible");
+//           }
+//         });
+//       },
+//       {
+//         rootMargin: "0px 0px -15% 0px",
+//         threshold: 0.05,
+//       }
+//     );
 
-    revealElements.forEach((el) => revealObserver.observe(el));
+//     revealElements.forEach((el) => revealObserver.observe(el));
 
     // -----------------------------
     // Cleanup
     // -----------------------------
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-      revealObserver.disconnect();
-    };
+//     return () => {
+//       window.removeEventListener("scroll", handleScroll);
+//       revealObserver.disconnect();
+//     };
+//   }, []);
+
+//   return (
+//     <>
+//       {loading && (
+//         <div id="opening-loader">
+//           <div className="loader-content">
+//             <p>— Portfolio —</p>
+//             <h1>Tharagan Sivanesathurai</h1>
+//             <span>Software Engineer</span>
+//           </div>
+//         </div>
+//       )}
+//       <div id="scroll-progress"></div>
+//       <Navbar activeSection={activeSection} />
+//       <Header />
+//       <CareerProfile />
+//       <CurrentlyLearning />
+//       <Skills />
+//       <Projects />
+//       <Experience />
+//       <Education />
+//       <Activities />
+//       <Contact />
+//       <Footer />
+//     </>
+//   );
+// }
+
+// export default App;
+
+// Current implementation
+import { useState, useEffect, useRef } from "react";
+import "./App.css";
+import "./styles/portrait-reveal.css";
+import "./styles/developer-mode.css";
+
+import Navbar from "./components/Navbar";
+import Header from "./components/Header";
+import Skills from "./components/Skills";
+import Projects from "./components/Projects";
+import Contact from "./components/Contact";
+import Footer from "./components/Footer";
+import Experience from "./components/Experience";
+import Education from "./components/Education";
+import Activities from "./components/Activities";
+import CareerProfile from "./components/CareerProfile";
+import CurrentlyLearning from "./components/CurrentlyLearning";
+import EngineeringLab from "./components/EngineeringLab";
+import ModeTransition from "./components/ModeTransition";
+import usePortfolioMode from "./hooks/usePortfolioMode";
+import usePortfolioScroll from "./hooks/usePortfolioScroll";
+
+function App() {
+  const [activeSection, setActiveSection] = useState("header");
+  const [loading, setLoading] = useState(() =>
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const progressRef = useRef(null);
+  const { mode, transition, switchMode } = usePortfolioMode();
+  const developer = mode === "developer";
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setLoading(false), 1800);
+    return () => window.clearTimeout(timer);
   }, []);
+
+  usePortfolioScroll(mode, setActiveSection, progressRef);
 
   return (
     <>
@@ -538,18 +605,24 @@ function App() {
           </div>
         </div>
       )}
-      <div id="scroll-progress"></div>
-      <Navbar activeSection={activeSection} />
-      <Header />
-      <CareerProfile />
-      <CurrentlyLearning />
-      <Skills />
-      <Projects />
-      <Experience />
-      <Education />
-      <Activities />
-      <Contact />
-      <Footer />
+      <div id="scroll-progress" ref={progressRef} aria-hidden="true" />
+      <div className="portfolio-content" inert={Boolean(transition) || loading}>
+        <Navbar activeSection={activeSection} mode={mode} onSwitch={switchMode} />
+        <main>
+          <Header mode={mode} ready={!loading && !transition} onSwitch={switchMode} />
+          <CareerProfile />
+          <CurrentlyLearning />
+          <Skills mode={mode} />
+          <Projects mode={mode} />
+          <Experience mode={mode} />
+          <Education />
+          <Activities />
+          {developer && <EngineeringLab />}
+          <Contact />
+        </main>
+        <Footer />
+      </div>
+      <ModeTransition transition={transition} />
     </>
   );
 }

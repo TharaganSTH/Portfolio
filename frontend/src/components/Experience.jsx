@@ -38,11 +38,11 @@ const experiences = [
   },
 ];
 
-function Experience() {
+function Experience({ mode }) {
   return (
     <section id="experience" className="section">
       <p className="section-label">Career</p>
-      <h2>Professional Experience</h2>
+      <h2>{mode === "developer" ? "Experience / System Log" : "Professional Experience"}</h2>
 
       <div className="timeline-list">
         {experiences.map((exp) => (

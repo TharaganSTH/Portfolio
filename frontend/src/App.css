@@ -1552,7 +1552,7 @@ section {
   transition-delay: 0.45s;
 }
 
-.section-label,
+.section .section-label,
 .section h2 {
   opacity: 0;
   transform: translateY(18px);

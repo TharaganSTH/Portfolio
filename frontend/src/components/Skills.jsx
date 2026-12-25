@@ -21,15 +21,16 @@ const skills = [
   },
 ];
 
-function Skills() {
+function Skills({ mode }) {
   return (
     <section id="skills" className="section">
       <p className="section-label">Expertise</p>
       <h2>Skills</h2>
 
       <div id="skills-list">
-        {skills.map((skill) => (
+        {skills.map((skill, index) => (
           <div className="skill" key={skill.title}>
+            {mode === "developer" && <p className="module-id">MODULE / {String(index + 1).padStart(2, "0")}</p>}
             <h3>{skill.title}</h3>
 
             <ul>

@@ -1,0 +1,47 @@
+# Developer Mode
+
+A single React portfolio with two visual presentations. The default remains professional.
+No new runtime packages or generated images are required.
+
+## Interaction
+- The portrait glitches for 280 ms every 4–6 seconds while visible in Professional Mode.
+  Alternate hints expose a small portion of the developer portrait.
+- Hold the portrait for 2.2 seconds with a left mouse button or touch.
+  Release, move more than 24 px, lose pointer capture, or leave the tab to cancel.
+  Keyboard or assistive activation of the portrait opens the workspace without a timed hold.
+- At 40% hold progress, the cutout portrait and horizontal corruption strips become visible.
+- A full-screen veil starts with "Decrypting identity", switches the theme behind the
+  overlay at 620 ms, shows the name at 1050 ms and finishes at 1850 ms.
+- Click the explicit Professional mode button in the developer navbar (or the developer
+  portrait) to reverse the transition. Refreshing starts in Professional Mode.
+
+## Source map
+- `src/App.jsx`: composition and shared mode.
+- `src/hooks/usePortfolioMode.js`: transition state, timing, root data attribute and favicon.
+- `src/hooks/usePortraitHold.js`: pointer capture, elapsed-time progress and idle hints.
+- `src/hooks/usePortfolioScroll.js`: active section, progress bar and reveal observers.
+- `src/components/PortraitReveal.jsx`: stacked images, linear track, controls and status.
+- `src/components/ModeTransition.jsx`: fullscreen veil.
+- `src/styles/portrait-reveal.css`: clip-path strips, blend modes, scanline, turbo loader.
+- `src/styles/developer-mode.css`: scoped theme tokens, blueprint grid, angular panels,
+  responsive adjustments and reduced-motion rules.
+- `src/components/EngineeringLab.jsx`: sample-data telemetry simulator and IoT flow.
+- `src/components/Projects.jsx`: developer-only architecture summaries; shared data.
+
+## Customization
+The professional photo is `src/assets/My pic.jpg`; the developer photo temporarily uses
+the existing `src/assets/My pic.png` cutout on a CSS blueprint background. Replace the
+developer import in PortraitReveal when the final portrait is ready. Keep a similar
+crop/aspect ratio for the bleed. Navbar uses the existing light/dark STH logo assets.
+Both icons are already present in public/. The mode is presentation only, not access control.
+
+The simulated RPM/boost are illustrative formulas, not car or sensor readings. IoT
+protocol labels are topics of interest, not claims of experience. Project flows are
+high-level summaries of the existing project descriptions, not verified detailed designs.
+
+## Local verification
+Run `npm ci`, `npm run lint`, `npm run build`, and `npm run dev` from frontend/.
+Open the site and check idle hints, cancel a hold, complete a hold, verify the name
+appears during the veil, return via the navbar, and test touch/keyboard inputs.
+Check both modes on desktop and phone, and use the Engineering Lab slider.
+The site respects prefers-reduced-motion by suppressing the glitch and sweep animations.

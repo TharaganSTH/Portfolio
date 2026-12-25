@@ -1,18 +1,19 @@
-import heroImg from "../assets/My pic.jpg";
+import PortraitReveal from "./PortraitReveal";
 
-function Header() {
+function Header({ mode, ready, onSwitch }) {
+  const developer = mode === "developer";
   return (
     <section id="header">
       <div id="intro">
-        <p className="section-label">Portfolio</p>
-        <h3>Software Engineer</h3>
+        <p className="section-label">{developer ? "Engineering workspace" : "Portfolio"}</p>
+        <h3>{developer ? "Software Engineering / IoT" : "Software Engineer"}</h3>
       </div>
 
       <div id="center">
         <div id="intro-text">
           <h1 className="intro-name">Tharagan<br />Sivanesathurai.</h1>
 
-          <p>
+          <p hidden={developer}>
             A passionate and enthusiastic Software Engineer with hands-on
             experience in software development through multiple industry
             internships. Skilled in React.js, JavaScript, Python, Java, API
@@ -23,6 +24,15 @@ function Header() {
           </p>
 
 
+          {developer && (
+            <div className="developer-intro">
+              <p className="terminal-command"> &gt; whoami</p>
+              <p>Software engineer exploring the intersection of full-stack systems,
+                biomedical AI, connected devices and motorsport telemetry.</p>
+              <p className="terminal-command"> &gt; focus --next</p>
+              <p>Backend APIs, embedded systems, reliable data pipelines and IoT.</p>
+            </div>
+          )}
           <div className="hero-buttons">
             <a
                 href="/Tharagan-Sivanesathurai-Resume.pdf"
@@ -37,15 +47,7 @@ function Header() {
 
         </div>
 
-        <div className="photo-wrap">
-          <span className="bracket br-tl"></span>
-          <span className="bracket br-tr"></span>
-          <span className="bracket br-bl"></span>
-          <span className="bracket br-br"></span>
-
-          <img src={heroImg} className="hero-img" alt="Tharagan Sivanesathurai" />
-          <p>_</p>
-        </div>
+        <PortraitReveal mode={mode} ready={ready} onSwitch={onSwitch} />
       </div>
     </section>
   );
