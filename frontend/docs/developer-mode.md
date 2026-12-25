@@ -42,7 +42,8 @@ No new runtime packages or generated images are required.
 - `src/components/RevDemo.jsx`: accelerator pedal and RPM display.
 - `src/hooks/useRevDemo.js`: pointer/keyboard input and frame-timed RPM response.
 - `src/components/Projects.jsx` and `src/components/ProjectArchitecture.jsx`: visible
-  architecture flows and expandable implementation notes for all five projects.
+  architecture flows and expandable implementation notes for the six documented projects.
+  Work-project overview cards may omit architecture and repository links.
 - `src/data/projectArchitecture.js`: conceptual data flows, interfaces, processing,
   outputs and recommended verification checks.
 - `src/components/SystemLog.jsx`: reverse-chronological experience log with categorized
@@ -71,7 +72,7 @@ Run `npm ci`, `npm run lint`, `npm run test:developer`, `npm run build`, and
 data and server-rendered mode separation; they do not replace browser layout tests.
 Open the site and check idle hints, cancel a hold, complete a hold, verify the name
 appears during the veil, return via the navbar, and test touch/keyboard inputs.
-Check both modes on desktop and phone: verify all five architecture reports open,
+Check both modes on desktop and phone: verify all six architecture reports open,
 the log contains all career activities, the portrait HUD follows movement and reports
 frame size, the PCB does not overlap the content, and the footer exit switches mode.
 Check narrow screens, keyboard-only input and the reduced-motion mode. Confirm the

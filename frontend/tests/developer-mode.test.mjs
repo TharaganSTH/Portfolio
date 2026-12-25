@@ -20,8 +20,8 @@ test("transition milestones are ordered and swap before the name is shown", () =
   assert.equal(DEVELOPER_BOOT_STAGES.at(-1).progress, 100);
 });
 
-test("all five projects have a complete conceptual architecture", () => {
-  assert.equal(Object.keys(projectArchitecture).length, 5);
+test("all six documented projects have a complete conceptual architecture", () => {
+  assert.equal(Object.keys(projectArchitecture).length, 6);
   for (const architecture of Object.values(projectArchitecture)) {
     assert.ok(architecture.stages.length >= 3);
     assert.ok(architecture.stages.every((stage) => stage.title && stage.role && stage.description));
@@ -40,10 +40,20 @@ test("developer-only views render without changing professional content", async 
   await t.test("project reports", async () => {
     const developer = await render("Projects", { mode: "developer" });
     const professional = await render("Projects", { mode: "professional" });
-    assert.equal((developer.match(/class="architecture-report"/g) || []).length, 5);
-    assert.equal((developer.match(/Engineering checks to verify/g) || []).length, 5);
+    assert.equal((developer.match(/class="architecture-report"/g) || []).length, 6);
+    assert.equal((developer.match(/Engineering checks to verify/g) || []).length, 6);
     assert.ok(!professional.includes("architecture-report"));
     assert.ok(professional.includes("Disease NER"));
+    assert.ok(professional.includes("Dual-Mode Developer Portfolio"));
+    const publicUrls = [
+      "https://github.com/TharaganSTH/SynonymNERmodel",
+      "https://github.com/TharaganSTH/ExtensionFE",
+      "https://github.com/TharaganSTH/Portfolio",
+    ].sort();
+    for (const markup of [professional, developer]) {
+      const repositoryLinks = [...markup.matchAll(/href="(https:\/\/github\.com\/[^"]+)"/g)].map((match) => match[1]).sort();
+      assert.deepEqual(repositoryLinks, publicUrls);
+    }
   });
 
   await t.test("career log", async () => {

@@ -14,6 +14,19 @@ const projectArchitecture = {
     output: "Recognized disease mentions and normalized synonym information presented through the browser-extension interface.",
     checks: ["Evaluate on held-out disease synonyms, not just memorized names.", "Compare entity boundaries and normalization results against annotations.", "Inspect ambiguous or unseen biomedical terminology and measure latency before making performance claims."],
   },
+  portfolio: {
+    type: "Client-side web application · React / Vite",
+    stages: [
+      { role: "Content", title: "Shared project data", description: "Reusable React components render the same portfolio information in both modes." },
+      { role: "State", title: "Portfolio mode hook", description: "Controls the presentation mode and timed transition stages." },
+      { role: "Presentation", title: "Mode-specific interface", description: "Scoped theme styles and conditional components present the shared data.", outputs: ["Professional mode", "Developer mode"] },
+      { role: "Interaction", title: "Browser UI", description: "Pointer and keyboard interaction, scroll tracking, responsive layout and portrait HUD." },
+    ],
+    input: "Portfolio content and browser interaction events.",
+    processing: "React state, reusable components, custom hooks and CSS coordinate the interface and rendering.",
+    output: "One responsive portfolio with two distinct presentations, technical project reports and interactive UI behavior.",
+    checks: ["Exercise mode switching, hold cancellation and reduced motion.", "Check responsive layouts and keyboard navigation.", "Run lint, production build and developer-mode regression tests."],
+  },
   eyeTracking: {
     type: "Machine learning pipeline · group prototype",
     stages: [

@@ -6,11 +6,13 @@ const projects = [
     title: "Disease NER & Synonym Generalization",
     subtitle: "Final Year Research Project",
     problem: "Biomedical models struggle with unseen disease synonyms.",
-    solution: "Integrated BioBERT and contrastive learning into a unified model for disease NER and synonym generalization, deployed as a low-latency browser extension using the BC5CDR and NCBI Disease datasets.",
+    solution: "Developed a biomedical disease recognition and synonym-generalization model using BioBERT, contrastive learning, and the BC5CDR and NCBI Disease datasets, with a browser extension that detects disease mentions and displays synonym information. The model and extension are maintained in separate public repositories.",
     architecture: projectArchitecture.biomedical,
-    technicalNote: "Joint recognition and normalization; evaluate on unseen synonyms.",
-    tags: ["Python", "BioBERT", "NLP", "React"],
+    technicalNote: "Joint recognition and normalization; evaluate on unseen synonyms. The public model repository excludes large trained model files.",
+    tags: ["Python", "BioBERT", "PyTorch", "FastAPI", "NLP", "JavaScript", "HTML", "CSS"],
     links: [
+      { label: "View Model Code", url: "https://github.com/TharaganSTH/SynonymNERmodel", style: "primary", external: true },
+      { label: "View Extension Code", url: "https://github.com/TharaganSTH/ExtensionFE", style: "secondary", external: true },
       // {
       //   label: "View Code",
       //   url: "https://github.com/...",
@@ -19,6 +21,19 @@ const projects = [
     ]
   },
 
+
+  {
+    title: "Dual-Mode Developer Portfolio",
+    subtitle: "Individual Web Application",
+    problem: "A professional portfolio needs to communicate qualifications clearly while still demonstrating technical skills and individual interests.",
+    solution: "Built this responsive React and Vite portfolio with shared project data, a professional presentation and an interactive developer workspace. Implemented mode switching, portrait hold interaction, scroll progress, technical project reports and responsive layouts.",
+    architecture: projectArchitecture.portfolio,
+    technicalNote: "One React application shares its content and changes presentation through mode state, custom hooks and scoped CSS.",
+    tags: ["JavaScript", "React", "Vite", "HTML", "CSS"],
+    links: [
+      { label: "View Code", url: "https://github.com/TharaganSTH/Portfolio", style: "primary", external: true },
+    ],
+  },
 
   {
     title: "Baby Eye Tracking System",
@@ -99,21 +114,30 @@ function Projects({ mode }) {
       <div id="projects-list">
         {projects.map((project, index) => (
           <div className="project" key={project.title}>
-            {developer && <p className="project-reference">P-{String(index + 1).padStart(3, "0")} / Engineering report</p>}
+            {developer && <p className="project-reference">P-{String(index + 1).padStart(3, "0")} / {project.architecture ? "Engineering report" : "Industry project"}</p>}
             <h3>{project.title}</h3>
             <h4>{project.subtitle}</h4>
 
-            <div className="project-info">
-                <strong>Problem</strong>
-                <p>{project.problem}</p>
-            </div>
+            {project.summary ? (
+              <div className="project-info">
+                <strong>Project overview</strong>
+                <p>{project.summary}</p>
+              </div>
+            ) : (
+              <>
+                <div className="project-info">
+                  <strong>Problem</strong>
+                  <p>{project.problem}</p>
+                </div>
 
-            <div className="project-info">
-                <strong>Solution</strong>
-                <p>{project.solution}</p>
-            </div>
+                <div className="project-info">
+                  <strong>Solution</strong>
+                  <p>{project.solution}</p>
+                </div>
+              </>
+            )}
 
-            {developer && (
+            {developer && project.architecture && (
               <ProjectArchitecture architecture={project.architecture} technicalNote={project.technicalNote} />
             )}
 
@@ -128,6 +152,8 @@ function Projects({ mode }) {
                     <a
                     key={link.label}
                     href={link.url}
+                    target={link.external ? "_blank" : undefined}
+                    rel={link.external ? "noopener noreferrer" : undefined}
                     className={`project-btn ${link.style ?? "primary"}`}
                     >
                     {link.label}
