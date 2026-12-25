@@ -55,7 +55,8 @@ The site respects prefers-reduced-motion by suppressing the glitch and sweep ani
 - Both modes have a floating progress control in the bottom-right corner.
   The professional circle combines its progress ring with an up-arrow button.
   The developer instrument pod contains a 0–100% speedometer and a separate
-  matching TOP button. The existing portrait hold remains linear.
+  accelerator-pedal icon button that returns to the top. It retains the accessible
+  "Back to top" label and tooltip. The existing portrait hold remains linear.
   The hook uses one progress ref and maps scroll percentage to a ring/arc fill,
   a -125° to +125° needle angle and a numeric readout.
   `src/components/ScrollProgress.jsx` controls placement and back-to-top behavior;
@@ -63,9 +64,10 @@ The site respects prefers-reduced-motion by suppressing the glitch and sweep ani
 - Hidden rally Easter egg: activate the dial three times in quick succession
   (within 2.2s between activations). A small stage-unlocked message appears; it
   can be dismissed via the close button, Escape or another dial activation.
-- Developer typography uses Chakra Petch. Charcoal carbon-weave panels use
-  two perpendicular gradients in alternating checkerboard tiles and a shared
-  large lighting gradient, so the cross-fibers have a less prominent sheen.
+- Developer typography uses Chakra Petch. Glossy black carbon-weave panels use
+  two perpendicular gradients in alternating 4px checkerboard cells and a shared
+  large lighting gradient. Narrow highlights give the weave a low-key shine
+  without brightening the whole panel.
   Adjust `--carbon-cell`, `--carbon-tile` (twice the cell size), and
   `--carbon-lighting` in developer-mode.css. No background image is involved.
   Darker green (`--signal-green`) accents section labels, navigation, trace lines,

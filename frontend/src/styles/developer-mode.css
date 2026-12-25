@@ -35,12 +35,12 @@ html[data-mode="developer"] {
   --signal-green: #40b97c;
   --signal-green-dim: #29734f;
   --signal-green-glow: #40b97c25;
-  --carbon-base: #181a1d;
-  --carbon-cell: 7px;
-  --carbon-tile: 14px;
+  --carbon-base: #090b0e;
+  --carbon-cell: 4px;
+  --carbon-tile: 8px;
   --carbon-lighting:
-    radial-gradient(ellipse at 23% 4%, #c4c9cf1b, transparent 65%),
-    linear-gradient(145deg, #11121400 5%, #11121430 55%, #0708099c 100%);
+    radial-gradient(ellipse at 23% 4%, #99a4b20c, transparent 62%),
+    linear-gradient(145deg, #00000000 8%, #02030542 58%, #0000008c 100%);
 }
 [data-mode="developer"] body {
   background:
@@ -181,8 +181,8 @@ html[data-mode="developer"] {
   isolation: isolate;
   background:
     var(--carbon-lighting),
-    repeating-linear-gradient(0deg, #ffffff05 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(90deg, #35383b 0 1px, #242629 1px 3px, var(--carbon-base) 3px 7px);
+    repeating-linear-gradient(0deg, #ffffff03 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, #23262a 0 1px, #14171b 1px 2px, var(--carbon-base) 2px 4px);
   color: var(--text);
 }
 /* Alternating horizontal and vertical fiber blocks: a fine woven checker pattern,
@@ -191,7 +191,7 @@ html[data-mode="developer"] {
   [data-mode="developer"] :is(.profile-card, .skill, .project, .timeline-card, .education-card, .activity-card, .contact-box, .lab-panel) {
     background:
       var(--carbon-lighting),
-      linear-gradient(90deg, #121315 0%, #343639 23%, #414347 40%, #292b2e 72%, #121315 100%)
+      linear-gradient(90deg, #06080a 0%, #111418 16%, #282b30 32%, #171a1f 51%, #0e1014 78%, #06080a 100%)
         0 0 / var(--carbon-cell) var(--carbon-cell) repeat;
   }
   [data-mode="developer"] :is(.profile-card, .skill, .project, .timeline-card, .education-card, .activity-card, .contact-box, .lab-panel)::after {
@@ -203,7 +203,7 @@ html[data-mode="developer"] {
     pointer-events: none;
     background:
       var(--carbon-lighting),
-      linear-gradient(0deg, #151618 0%, #292b2d 27%, #36383a 43%, #222426 76%, #151618 100%)
+      linear-gradient(0deg, #07090b 0%, #111317 18%, #202327 33%, #14171a 55%, #0b0d10 79%, #07090b 100%)
         0 0 / var(--carbon-cell) var(--carbon-cell) repeat;
     mask-image: conic-gradient(from 90deg, #000 0 90deg, transparent 90deg 180deg, #000 180deg 270deg, transparent 270deg);
     mask-size: var(--carbon-tile) var(--carbon-tile);

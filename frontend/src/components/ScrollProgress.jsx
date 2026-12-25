@@ -14,6 +14,23 @@ function UpArrow() {
   );
 }
 
+// A stylized accelerator pedal with grip ribs and motion lines, not a second arrow.
+function AcceleratorPedal() {
+  return (
+    <svg viewBox="0 0 32 30" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M4 12h7M2.5 17H9M5 22h5" strokeWidth="1.2" opacity=".65" />
+        <g transform="rotate(12 19 13)">
+          <path d="M18 23v3h6" strokeWidth="1.6" />
+          <rect x="13" y="3" width="11" height="21" rx="2.5"
+            fill="currentColor" fillOpacity=".12" strokeWidth="1.7" />
+          <path d="M16 7.5h5M16 12h5M16 16.5h5M16 21h5" strokeWidth="1.4" />
+        </g>
+      </g>
+    </svg>
+  );
+}
+
 export default function ScrollProgress({ mode, progressRef }) {
   if (mode === "developer") {
     return (
@@ -21,8 +38,7 @@ export default function ScrollProgress({ mode, progressRef }) {
         <ScrollSpeedometer gaugeRef={progressRef} />
         <button type="button" className="speedometer-top" onClick={backToTop}
           title="Back to top" aria-label="Back to top">
-          <UpArrow />
-          <span>TOP</span>
+          <AcceleratorPedal />
         </button>
       </div>
     );

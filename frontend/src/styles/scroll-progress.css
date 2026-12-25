@@ -83,25 +83,23 @@
 .speedometer-value { fill: #c9efff; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .speedometer-caption { fill: #a5bacb; font-size: 6px; letter-spacing: 1.25px; }
 .speedometer-dial:hover .speedometer-hub { fill: var(--signal-green); }
+/* The pedal is visually integrated into the instrument's return-button bezel. */
 .speedometer-top {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 5px;
+  display: grid;
+  place-items: center;
   width: 100%;
-  min-height: 32px;
+  min-height: 35px;
   padding: 3px 6px;
   border: 1px solid #34594d;
   border-radius: 2px;
   background: linear-gradient(180deg, #1b302d, #101d1b);
-  color: #b7e1cb;
-  font: 600 10px/1.25 var(--heading);
-  letter-spacing: 1.6px;
+  color: var(--signal-green);
   cursor: pointer;
 }
-.speedometer-top svg { width: 17px; height: 17px; color: var(--signal-green); }
-.speedometer-top:hover { color: #e3f9ee; border-color: var(--signal-green); background: #183c2c; }
+.speedometer-top svg { display: block; width: 32px; height: 28px; transition: transform .15s ease; }
+.speedometer-top:hover { color: #9fdbb8; border-color: var(--signal-green); background: #183c2c; }
 .speedometer-top:active { background: #0d2018; }
+.speedometer-top:active svg { transform: translateY(1px) scale(.94); }
 
 /* The existing secret message opens above the dock rather than below the navbar. */
 .rally-easter-egg {
