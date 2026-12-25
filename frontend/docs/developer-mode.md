@@ -99,10 +99,14 @@ The site respects prefers-reduced-motion by suppressing distortion and sweep ani
 - Developer typography uses Chakra Petch. Glossy black carbon-weave panels use
   perpendicular diagonal fibers in an alternating diamond mask, with narrow
   specular ridges and dark recessed seams. Directional shadows vary the reflection
-  across the weave without an additive white or grey wash.
+  across the weave without an additive white or grey wash. A navy
+  `--carbon-ground` layer uses `background-blend-mode: screen` over both
+  strand directions so recessed areas match the section's blue-black palette
+  and the highlights retain their depth. Text and hover borders are not blended.
   Adjust `--carbon-cell`, `--carbon-tile` (twice the cell size),
-  `--carbon-strand`, `--carbon-cross-strand`, `--carbon-seams`, and
-  `--carbon-lighting` in developer-mode.css. No background image is involved.
+  `--carbon-strand`, `--carbon-cross-strand`, `--carbon-seams`,
+  `--carbon-ground`, and `--carbon-lighting` in developer-mode.css.
+  No background image is involved.
   Darker green (`--signal-green`) accents section labels, navigation, trace lines,
   commands and technical tags without replacing the main blue palette.
 - Two continuously scrolling decorative traces at the bottom of the developer
