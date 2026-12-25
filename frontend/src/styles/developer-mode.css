@@ -36,10 +36,6 @@ html[data-mode="developer"] {
   --signal-green-dim: #29734f;
   --signal-green-glow: #40b97c25;
   --carbon-base: #050608;
-  /* Screen the section's navy ground into the finished weave, preserving the
-     specular ridges and leaving the text, border and glow outside the blend. */
-  --carbon-ground: var(--bg);
-  --carbon-grade: linear-gradient(var(--carbon-ground), var(--carbon-ground));
   --carbon-cell: 4px;
   --carbon-tile: calc(var(--carbon-cell) * 2);
   /* Narrow specular ridges belong to the fibers, not to a white overlay. */
@@ -128,10 +124,7 @@ html[data-mode="developer"] {
   border-color: #294558;
   padding-block: 72px;
 }
-[data-mode="developer"] .section:nth-of-type(even) {
-  background: #0c1c2a80;
-  --carbon-ground: #0a1723; /* The navy section wash composited over --bg. */
-}
+[data-mode="developer"] .section:nth-of-type(even) { background: #0c1c2a80; }
 [data-mode="developer"] :is(h1, h2, h3, h4, button, input, code) { font-family: var(--heading); }
 [data-mode="developer"] .section h2 {
   font: 600 clamp(24px, 3vw, 35px)/1.25 var(--tech-mono);
@@ -198,12 +191,10 @@ html[data-mode="developer"] {
   /* Charcoal carbon weave, with the original cyan edges kept separate. */
   isolation: isolate;
   background:
-    var(--carbon-grade),
     var(--carbon-lighting),
     repeating-linear-gradient(45deg, var(--carbon-seams)) 0 0 / var(--carbon-tile) var(--carbon-tile),
     repeating-linear-gradient(135deg, var(--carbon-strand)) 0 0 / var(--carbon-tile) var(--carbon-tile),
     var(--carbon-base);
-  background-blend-mode: screen, normal, normal, normal, normal;
   color: var(--text);
 }
 /* Alternating horizontal and vertical fiber blocks: a fine woven checker pattern,
@@ -219,12 +210,10 @@ html[data-mode="developer"] {
     border-radius: inherit;
     pointer-events: none;
     background:
-      var(--carbon-grade),
       var(--carbon-lighting),
       repeating-linear-gradient(135deg, var(--carbon-seams)) 0 0 / var(--carbon-tile) var(--carbon-tile),
       repeating-linear-gradient(45deg, var(--carbon-cross-strand)) 0 0 / var(--carbon-tile) var(--carbon-tile),
       var(--carbon-base);
-    background-blend-mode: screen, normal, normal, normal, normal;
     mask-image: conic-gradient(from 45deg, #000 0 90deg, transparent 90deg 180deg, #000 180deg 270deg, transparent 270deg);
     mask-size: var(--carbon-tile) var(--carbon-tile);
     mask-repeat: repeat;
