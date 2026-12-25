@@ -97,10 +97,11 @@ The site respects prefers-reduced-motion by suppressing distortion and sweep ani
   (within 2.2s between activations). A small stage-unlocked message appears; it
   can be dismissed via the close button, Escape or another dial activation.
 - Developer typography uses Chakra Petch. Glossy black carbon-weave panels use
-  two perpendicular gradients in alternating 4px checkerboard cells and a shared
-  large lighting gradient. Narrow highlights give the weave a low-key shine
-  without brightening the whole panel.
-  Adjust `--carbon-cell`, `--carbon-tile` (twice the cell size), and
+  perpendicular diagonal fibers in an alternating diamond mask, with narrow
+  specular ridges and dark recessed seams. Directional shadows vary the reflection
+  across the weave without an additive white or grey wash.
+  Adjust `--carbon-cell`, `--carbon-tile` (twice the cell size),
+  `--carbon-strand`, `--carbon-cross-strand`, `--carbon-seams`, and
   `--carbon-lighting` in developer-mode.css. No background image is involved.
   Darker green (`--signal-green`) accents section labels, navigation, trace lines,
   commands and technical tags without replacing the main blue palette.

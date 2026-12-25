@@ -35,13 +35,23 @@ html[data-mode="developer"] {
   --signal-green: #40b97c;
   --signal-green-dim: #29734f;
   --signal-green-glow: #40b97c25;
-  --carbon-base: #090b0e;
+  --carbon-base: #050608;
   --carbon-cell: 4px;
-  --carbon-tile: 8px;
+  --carbon-tile: calc(var(--carbon-cell) * 2);
+  /* Narrow specular ridges belong to the fibers, not to a white overlay. */
+  --carbon-strand:
+    #020304 0%, #090a0c 4%, #292c30 9%, #565a60 15%,
+    #6d7176 18%, #414449 24%, #222529 32%, #0b0c0e 44%, #020304 50%;
+  --carbon-cross-strand:
+    #020304 0%, #08090b 4%, #24272b 9%, #484c51 15%,
+    #595e63 18%, #36393d 24%, #1d2023 32%, #090b0d 44%, #020304 50%;
+  --carbon-seams:
+    #000b 0%, #0005 5%, transparent 12%, transparent 38%, #0005 45%, #000b 50%;
+  /* Subtractive lighting: directional dark bands reveal the polished ridges
+     without lifting the black level of the weave. */
   --carbon-lighting:
-    radial-gradient(ellipse at 23% 4%, #b2c4d419, transparent 58%),
-    linear-gradient(128deg, transparent 8%, #b9c7d50b 24%, #dbe5ee1a 35%, #b9c7d50a 45%, transparent 60%),
-    linear-gradient(145deg, #00000000 8%, #02030550 58%, #00000096 100%);
+    linear-gradient(120deg, #0005 0%, transparent 17%, #0001 26%, #0008 43%, #0009 51%, #0002 66%, transparent 78%, #0006 100%),
+    radial-gradient(ellipse at 35% 18%, transparent 15%, #0002 62%, #0007 100%);
 }
 [data-mode="developer"] body {
   background:
@@ -182,19 +192,16 @@ html[data-mode="developer"] {
   isolation: isolate;
   background:
     var(--carbon-lighting),
-    repeating-linear-gradient(0deg, #ffffff03 0 1px, transparent 1px 4px),
-    repeating-linear-gradient(90deg, #2f353c 0 1px, #14171b 1px 2px, var(--carbon-base) 2px 4px);
+    repeating-linear-gradient(45deg, var(--carbon-seams)) 0 0 / var(--carbon-tile) var(--carbon-tile),
+    repeating-linear-gradient(135deg, var(--carbon-strand)) 0 0 / var(--carbon-tile) var(--carbon-tile),
+    var(--carbon-base);
   color: var(--text);
 }
 /* Alternating horizontal and vertical fiber blocks: a fine woven checker pattern,
    not two equal-opacity stripes. The broad lighting gradient is shared by both. */
 @supports (mask-image: conic-gradient(#000 0 90deg, transparent 90deg 180deg, #000 180deg)) {
-  [data-mode="developer"] :is(.profile-card, .skill, .project, .timeline-card, .education-card, .activity-card, .contact-box, .lab-panel) {
-    background:
-      var(--carbon-lighting),
-      linear-gradient(90deg, #06080a 0%, #111418 16%, #363e46 30%, #30363d 36%, #171a1f 51%, #0e1014 78%, #06080a 100%)
-        0 0 / var(--carbon-cell) var(--carbon-cell) repeat;
-  }
+  /* The first strand runs diagonally; the mask switches the direction
+     at every alternating diamond, creating a raised over-under weave. */
   [data-mode="developer"] :is(.profile-card, .skill, .project, .timeline-card, .education-card, .activity-card, .contact-box, .lab-panel)::after {
     content: "";
     position: absolute;
@@ -204,9 +211,10 @@ html[data-mode="developer"] {
     pointer-events: none;
     background:
       var(--carbon-lighting),
-      linear-gradient(0deg, #07090b 0%, #111317 18%, #2e343b 30%, #262c32 38%, #14171a 55%, #0b0d10 79%, #07090b 100%)
-        0 0 / var(--carbon-cell) var(--carbon-cell) repeat;
-    mask-image: conic-gradient(from 90deg, #000 0 90deg, transparent 90deg 180deg, #000 180deg 270deg, transparent 270deg);
+      repeating-linear-gradient(135deg, var(--carbon-seams)) 0 0 / var(--carbon-tile) var(--carbon-tile),
+      repeating-linear-gradient(45deg, var(--carbon-cross-strand)) 0 0 / var(--carbon-tile) var(--carbon-tile),
+      var(--carbon-base);
+    mask-image: conic-gradient(from 45deg, #000 0 90deg, transparent 90deg 180deg, #000 180deg 270deg, transparent 270deg);
     mask-size: var(--carbon-tile) var(--carbon-tile);
     mask-repeat: repeat;
   }
