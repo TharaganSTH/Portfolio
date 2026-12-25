@@ -32,8 +32,15 @@ html[data-mode="developer"] {
   --heading: "Chakra Petch", "DM Sans", sans-serif;
   --code-bg: #081622;
   --tech-mono: "Chakra Petch", "DM Sans", sans-serif;
-  --signal-green: #75e5ad;
-  --carbon-base: #1b1f24;
+  --signal-green: #40b97c;
+  --signal-green-dim: #29734f;
+  --signal-green-glow: #40b97c25;
+  --carbon-base: #181a1d;
+  --carbon-cell: 7px;
+  --carbon-tile: 14px;
+  --carbon-lighting:
+    radial-gradient(ellipse at 23% 4%, #c4c9cf1b, transparent 65%),
+    linear-gradient(145deg, #11121400 5%, #11121430 55%, #0708099c 100%);
 }
 [data-mode="developer"] body {
   background:
@@ -54,7 +61,7 @@ html[data-mode="developer"] {
 [data-mode="developer"] .nav-brand { gap: 11px; }
 [data-mode="developer"] .nav-link { flex-shrink: 0; }
 [data-mode="developer"] .nav-link a { font: 500 11px/1.4 var(--tech-mono); letter-spacing: 0; text-transform: none; }
-[data-mode="developer"] .nav-link.active a { color: #a3eeff; }
+[data-mode="developer"] .nav-link.active a { color: var(--signal-green); }
 [data-mode="developer"] .nav-link.active a::after { background: var(--signal-green); }
 .mode-return {
   min-height: 36px;
@@ -65,62 +72,9 @@ html[data-mode="developer"] {
   font: 600 11px/1.4 var(--tech-mono);
   cursor: pointer;
 }
-.mode-return:hover { background: #20435b; }
-/* Developer Mode replaces the professional page bar with a true instrument dial. */
-.speedometer { flex: 0 0 auto; }
-.speedometer-dial {
-  display: block;
-  width: 86px;
-  padding: 0;
-  border: 0;
-  border-radius: 3px;
-  background: transparent;
-  cursor: pointer;
-  color: #c9efff;
-  font-family: var(--heading);
-  --gauge-percent: 0;
-  --gauge-angle: -125deg;
-}
-.speedometer-dial svg { display: block; width: 100%; height: auto; overflow: visible; }
-.speedometer-track, .speedometer-arc { fill: none; stroke-width: 3.2; stroke-linecap: round; }
-.speedometer-track { stroke: #344a57; }
-.speedometer-arc {
-  stroke: url(#speedometer-gradient);
-  stroke-dasharray: 100;
-  stroke-dashoffset: calc(100 - var(--gauge-percent));
-  transition: stroke-dashoffset .12s linear;
-}
-.speedometer-dial .major-tick { stroke: #a9cbd9; stroke-width: 1.15; }
-.speedometer-dial .minor-tick { stroke: #597887; stroke-width: .75; }
-.speedometer-scale { font-size: 7px; fill: #a9cbd9; font-weight: 600; }
-.speedometer-needle {
-  transform-origin: 52px 43px;
-  transform: rotate(var(--gauge-angle));
-  transition: transform .12s linear;
-}
-.speedometer-needle path { fill: var(--signal-green); }
-.speedometer-hub { fill: #afdef0; stroke: #0b1720; stroke-width: 1; }
-.speedometer-value { fill: #c9efff; font-size: 13px; font-weight: 700; }
-.speedometer-caption { fill: #a5bacb; font-size: 6px; letter-spacing: 1.25px; }
-.speedometer-dial:hover .speedometer-hub { fill: var(--signal-green); }
-.rally-easter-egg {
-  position: absolute;
-  right: 16px;
-  top: calc(100% + 8px);
-  z-index: 3;
-  width: min(280px, calc(100vw - 32px));
-  text-align: left;
-  background: #111c21;
-  border: 1px solid #466b65;
-  border-left: 3px solid var(--signal-green);
-  padding: 15px 20px;
-  box-shadow: 0 10px 36px #02080fb0;
-}
-.rally-easter-egg strong { display: block; font-size: 17px; margin-block: 6px; }
-.rally-easter-egg p { color: var(--muted); font-size: 12px; line-height: 1.5; }
-.rally-easter-egg .rally-egg-status, .rally-easter-egg span { color: var(--signal-green); font-size: 10px; letter-spacing: 1px; font-weight: 600; }
-.rally-easter-egg span { display: block; margin-top: 10px; }
-.rally-egg-close { position: absolute; right: 8px; top: 8px; color: var(--text); background: transparent; border: 0; font-size: 20px; line-height: 1; cursor: pointer; padding: 4px; }
+.mode-return:hover { background: #12382d; border-color: var(--signal-green); color: #c9f3df; }
+/* Developer Mode replaces the professional page bar with a true instrument dial.
+   Its floating controls are styled in scroll-progress.css. */
 
 [data-mode="developer"] #header {
   background: radial-gradient(ellipse at 78% 35%, #183e5955, transparent 54%), transparent;
@@ -143,7 +97,7 @@ html[data-mode="developer"] {
 .hero-telemetry g { transform-box: fill-box; animation: hero-telemetry-flow 13s linear infinite; }
 .hero-telemetry .trace-blue path { stroke: #66d8ff; stroke-width: 1.5; opacity: .75; }
 .hero-telemetry .trace-green { animation-duration: 21s; }
-.hero-telemetry .trace-green path { stroke: var(--signal-green); stroke-width: 1.2; opacity: .65; }
+.hero-telemetry .trace-green path { stroke: var(--signal-green); stroke-width: 1.2; opacity: .95; }
 @keyframes hero-telemetry-flow { to { transform: translateX(-50%); } }
 [data-mode="developer"] #header::before,
 [data-mode="developer"] #profile::before,
@@ -169,9 +123,10 @@ html[data-mode="developer"] {
   font-family: var(--tech-mono);
   letter-spacing: 2px;
   text-transform: uppercase;
+  color: var(--signal-green);
 }
 [data-mode="developer"] .section-label::before,
-[data-mode="developer"] .section-label::after { background: linear-gradient(90deg, transparent, #5bbde3, transparent); }
+[data-mode="developer"] .section-label::after { background: linear-gradient(90deg, transparent, var(--signal-green), transparent); }
 [data-mode="developer"] #intro h3 { font: 500 16px/1.5 var(--tech-mono); color: #a5bacb; }
 [data-mode="developer"] .intro-name {
   font-family: var(--tech-mono);
@@ -201,7 +156,7 @@ html[data-mode="developer"] {
 }
 [data-mode="developer"] .download-btn:hover,
 [data-mode="developer"] .secondary-btn:hover,
-[data-mode="developer"] .project-btn:hover { background: #20435b; }
+[data-mode="developer"] .project-btn:hover { background: #11382d; border-color: var(--signal-green); color: #c9f3df; }
 [data-mode="developer"] .portrait-trigger { border-radius: 2px; border-color: #4686a5; background: #07111b; }
 [data-mode="developer"] .portrait-formal,
 [data-mode="developer"] .portrait-slice,
@@ -213,6 +168,8 @@ html[data-mode="developer"] {
   border-radius: 0;
 }
 [data-mode="developer"] .bracket { border-color: #65d8f6; opacity: 1; }
+[data-mode="developer"] .bracket:nth-of-type(2),
+[data-mode="developer"] .bracket:nth-of-type(3) { border-color: var(--signal-green); }
 [data-mode="developer"] .portrait-hint { font: 500 10px/1.5 var(--tech-mono); color: #a8c7db; }
 
 [data-mode="developer"] :is(.profile-card, .skill, .project, .timeline-card, .education-card, .activity-card, .contact-box, .lab-panel) {
@@ -221,23 +178,49 @@ html[data-mode="developer"] {
   border-radius: 2px;
   box-shadow: none;
   /* Charcoal carbon weave, with the original cyan edges kept separate. */
+  isolation: isolate;
   background:
-    repeating-linear-gradient(45deg, #ffffff04 0 2px, transparent 2px 6px),
-    repeating-linear-gradient(135deg, #ffffff03 0 2px, #00000008 2px 6px),
-    linear-gradient(155deg, #24292f, var(--carbon-base) 55%, #161a1f);
+    var(--carbon-lighting),
+    repeating-linear-gradient(0deg, #ffffff05 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, #35383b 0 1px, #242629 1px 3px, var(--carbon-base) 3px 7px);
   color: var(--text);
 }
+/* Alternating horizontal and vertical fiber blocks: a fine woven checker pattern,
+   not two equal-opacity stripes. The broad lighting gradient is shared by both. */
+@supports (mask-image: conic-gradient(#000 0 90deg, transparent 90deg 180deg, #000 180deg)) {
+  [data-mode="developer"] :is(.profile-card, .skill, .project, .timeline-card, .education-card, .activity-card, .contact-box, .lab-panel) {
+    background:
+      var(--carbon-lighting),
+      linear-gradient(90deg, #121315 0%, #343639 23%, #414347 40%, #292b2e 72%, #121315 100%)
+        0 0 / var(--carbon-cell) var(--carbon-cell) repeat;
+  }
+  [data-mode="developer"] :is(.profile-card, .skill, .project, .timeline-card, .education-card, .activity-card, .contact-box, .lab-panel)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+      var(--carbon-lighting),
+      linear-gradient(0deg, #151618 0%, #292b2d 27%, #36383a 43%, #222426 76%, #151618 100%)
+        0 0 / var(--carbon-cell) var(--carbon-cell) repeat;
+    mask-image: conic-gradient(from 90deg, #000 0 90deg, transparent 90deg 180deg, #000 180deg 270deg, transparent 270deg);
+    mask-size: var(--carbon-tile) var(--carbon-tile);
+    mask-repeat: repeat;
+  }
+}
 [data-mode="developer"] :is(.profile-card, .skill, .project, .education-card, .activity-card):hover {
-  border-color: #65d8f6;
-  box-shadow: 0 0 24px #66d8ff12;
+  border-color: var(--signal-green);
+  box-shadow: 0 0 24px var(--signal-green-glow);
 }
 [data-mode="developer"] :is(.profile-card, .skill, .project, .timeline-card, .education-card, .activity-card, .lab-panel) h3 {
   font: 600 20px/1.4 var(--tech-mono);
   color: var(--text-h);
 }
 [data-mode="developer"] .profile-card,
-[data-mode="developer"] .education-card,
-[data-mode="developer"] .activity-card { border-left: 3px solid #65d8f6; }
+[data-mode="developer"] .education-card { border-left: 3px solid #65d8f6; }
+[data-mode="developer"] .activity-card { border-left: 3px solid var(--signal-green); }
 [data-mode="developer"] .learning-list span,
 [data-mode="developer"] .experience-tags span,
 [data-mode="developer"] .project-tags span,
@@ -248,6 +231,13 @@ html[data-mode="developer"] {
   background: #0a1927;
   font: 500 12px/1.5 var(--tech-mono);
   padding: 6px 9px;
+}
+[data-mode="developer"] :is(.learning-list, .experience-tags, .project-tags, .lab-protocols) span {
+  border-color: var(--signal-green-dim);
+  color: #a1d7be;
+}
+[data-mode="developer"] :is(.learning-list, .experience-tags, .project-tags, .lab-protocols) span:hover {
+  border-color: var(--signal-green);
 }
 [data-mode="developer"] .skill { text-align: left; min-height: 220px; padding: 25px; }
 [data-mode="developer"] .skill ul { display: grid; gap: 4px; }
@@ -261,19 +251,20 @@ html[data-mode="developer"] {
 [data-mode="developer"] .project-info strong { font-family: var(--tech-mono); color: #b5f3ff; }
 [data-mode="developer"] .project-tags, [data-mode="developer"] .project-actions { justify-content: flex-start; }
 .project-architecture { margin: 16px 0; border: 1px solid #385a70; padding: 14px; background: #091926; }
-.project-architecture summary { cursor: pointer; color: #8ee7ff; font: 500 13px/1.5 var(--tech-mono); }
+.project-architecture summary { cursor: pointer; color: var(--signal-green); font: 500 13px/1.5 var(--tech-mono); }
 .project-architecture ol { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0; padding: 0; list-style: none; }
 .project-architecture li { padding: 8px 12px; border: 1px solid #385a70; color: #dfedf4; font-size: 13px; }
-.project-architecture li + li::before { content: "→ "; color: #65d8f6; }
+.project-architecture li + li::before { content: "→ "; color: var(--signal-green); }
 .project-architecture p { font-size: 14px; }
 [data-mode="developer"] .timeline-card { border-left: 3px solid #9e91f1; }
 [data-mode="developer"] .timeline-card::before { border-radius: 2px; background: #9e91f1; }
 [data-mode="developer"] .timeline-card ul { list-style: none; padding-left: 0; }
-[data-mode="developer"] .timeline-card li::before { content: "› "; color: #65d8f6; }
-[data-mode="developer"] .contact-box { border-top: 3px solid #65d8f6; }
+[data-mode="developer"] .timeline-card li::before { content: "› "; color: var(--signal-green); }
+[data-mode="developer"] .contact-box { border-top: 3px solid var(--signal-green); }
 [data-mode="developer"] .contact-box a { color: #9de5ff; }
 [data-mode="developer"] #footer { background: #08141f; }
 [data-mode="developer"] .footer-content h2 { font: 500 clamp(23px, 3vw, 36px)/1.4 var(--tech-mono); }
+[data-mode="developer"] .footer-label { color: var(--signal-green); }
 
 .engineering-lab { position: relative; overflow: hidden; }
 .lab-grid { max-width: 1100px; margin: auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; text-align: left; }
@@ -304,7 +295,7 @@ html[data-mode="developer"] {
 .lab-flow { display: grid; gap: 6px; justify-items: stretch; text-align: center; font: 500 14px/1.5 var(--tech-mono); }
 .lab-flow span { padding: 10px; border: 1px solid #38566b; background: #081622; }
 .lab-flow small { color: #a5bacb; font-size: 11px; }
-.lab-flow b { color: #65d8f6; }
+.lab-flow b { color: var(--signal-green); }
 .lab-protocols { display: flex; flex-wrap: wrap; gap: 6px; }
 @media (max-width: 1100px) {
   [data-mode="developer"] #navbar { height: auto; flex-direction: column; gap: 8px; padding: 10px 16px; }
@@ -332,7 +323,6 @@ html[data-mode="developer"] {
 @media (max-width: 380px) {
   [data-mode="developer"] #navbar { padding-inline: 12px; }
   [data-mode="developer"] .nav-brand { gap: 8px; }
-  .speedometer-dial { width: 75px; }
   .mode-return { padding-inline: 7px; }
   [data-mode="developer"] #navbar ul { gap: 9px 13px; }
 }

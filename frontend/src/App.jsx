@@ -562,6 +562,7 @@ import { useState, useEffect, useRef } from "react";
 import "./App.css";
 import "./styles/portrait-reveal.css";
 import "./styles/developer-mode.css";
+import "./styles/scroll-progress.css";
 
 import Navbar from "./components/Navbar";
 import Header from "./components/Header";
@@ -576,6 +577,7 @@ import CareerProfile from "./components/CareerProfile";
 import CurrentlyLearning from "./components/CurrentlyLearning";
 import EngineeringLab from "./components/EngineeringLab";
 import ModeTransition from "./components/ModeTransition";
+import ScrollProgress from "./components/ScrollProgress";
 import usePortfolioMode from "./hooks/usePortfolioMode";
 import usePortfolioScroll from "./hooks/usePortfolioScroll";
 
@@ -584,7 +586,6 @@ function App() {
   const [loading, setLoading] = useState(() =>
     !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const progressRef = useRef(null);
-  const gaugeRef = useRef(null);
   const { mode, transition, switchMode } = usePortfolioMode();
   const developer = mode === "developer";
 
@@ -593,7 +594,7 @@ function App() {
     return () => window.clearTimeout(timer);
   }, []);
 
-  usePortfolioScroll(mode, setActiveSection, progressRef, gaugeRef);
+  usePortfolioScroll(mode, setActiveSection, progressRef);
 
   return (
     <>
@@ -606,9 +607,8 @@ function App() {
           </div>
         </div>
       )}
-      {!developer && <div id="scroll-progress" ref={progressRef} aria-hidden="true" />}
       <div className="portfolio-content" inert={Boolean(transition) || loading}>
-        <Navbar activeSection={activeSection} mode={mode} onSwitch={switchMode} gaugeRef={gaugeRef} />
+        <Navbar activeSection={activeSection} mode={mode} onSwitch={switchMode} />
         <main>
           <Header mode={mode} ready={!loading && !transition} onSwitch={switchMode} />
           <CareerProfile />
@@ -622,6 +622,7 @@ function App() {
           <Contact />
         </main>
         <Footer />
+        <ScrollProgress mode={mode} progressRef={progressRef} />
       </div>
       <ModeTransition transition={transition} />
     </>

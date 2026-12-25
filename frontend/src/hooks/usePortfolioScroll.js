@@ -2,7 +2,7 @@ import { useEffect } from "react";
 
 const aliases = { learning: "profile", activities: "education" };
 
-export default function usePortfolioScroll(mode, setActiveSection, progressRef, gaugeRef) {
+export default function usePortfolioScroll(mode, setActiveSection, progressRef) {
   useEffect(() => {
     const sections = [...document.querySelectorAll("section[id]")];
     const nav = document.getElementById("navbar");
@@ -12,15 +12,19 @@ export default function usePortfolioScroll(mode, setActiveSection, progressRef, 
       const root = document.documentElement;
       const distance = root.scrollHeight - window.innerHeight;
       const percent = distance > 0 ? Math.min(100, Math.max(0, window.scrollY / distance * 100)) : 0;
-      if (progressRef.current) progressRef.current.style.width = `${percent}%`;
       // The speedometer uses the same actual scroll position, without re-rendering App.
-      if (gaugeRef.current) {
-        const gauge = gaugeRef.current;
+      // One progress reference now points to the floating control for the current mode.
+      if (progressRef.current) {
+        const progress = progressRef.current;
         const rounded = Math.round(percent);
-        gauge.style.setProperty("--gauge-percent", String(percent));
-        gauge.style.setProperty("--gauge-angle", `${-125 + percent * 2.5}deg`);
-        gauge.querySelector("[data-gauge-value]").textContent = `${rounded}%`;
-        gauge.setAttribute("aria-label", `Page progress: ${rounded} percent. Activate three times for a hidden detail.`);
+        progress.style.setProperty("--gauge-percent", String(percent));
+        progress.style.setProperty("--gauge-angle", `${-125 + percent * 2.5}deg`);
+        const value = progress.querySelector("[data-gauge-value]");
+        if (value) value.textContent = `${rounded}%`;
+        const action = mode === "developer"
+          ? "Activate three times for a hidden detail."
+          : "Back to top.";
+        progress.setAttribute("aria-label", `Page progress: ${rounded} percent. ${action}`);
       }
       if (nav) root.style.setProperty("--nav-height", `${nav.offsetHeight}px`);
 
@@ -67,6 +71,6 @@ export default function usePortfolioScroll(mode, setActiveSection, progressRef, 
       resize?.disconnect();
       observer?.disconnect();
     };
-  }, [mode, setActiveSection, progressRef, gaugeRef]);
+  }, [mode, setActiveSection, progressRef]);
 }
 

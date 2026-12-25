@@ -1,0 +1,136 @@
+/* Shared bottom-right position, clear of mobile safe areas and the navbar. */
+.floating-scroll {
+  position: fixed;
+  inset: auto max(18px, env(safe-area-inset-right, 0px)) max(18px, env(safe-area-inset-bottom, 0px)) auto;
+  z-index: 950;
+  --gauge-percent: 0;
+  --gauge-angle: -125deg;
+}
+
+/* Professional Mode: the entire circular progress ring is a back-to-top button. */
+.scroll-ring {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 62px;
+  height: 62px;
+  padding: 0;
+  border: 1px solid #b7d7ee;
+  border-radius: 50%;
+  background: #e5f3fc;
+  color: #125488;
+  box-shadow: 0 6px 22px #0d56832b;
+  cursor: pointer;
+  font: inherit;
+}
+.scroll-ring-track { width: 100%; height: 100%; }
+.scroll-ring-base, .scroll-ring-fill { fill: none; stroke-width: 3.1; }
+.scroll-ring-base { stroke: #bddbec; }
+.scroll-ring-fill {
+  stroke: #1677d2;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: calc(100 - var(--gauge-percent));
+  transition: stroke-dashoffset .12s linear;
+}
+.scroll-ring-content { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 0; pointer-events: none; }
+.scroll-ring-content svg { width: 21px; height: 21px; }
+.scroll-ring-content span { font-size: 10px; line-height: 1.15; font-weight: 700; font-variant-numeric: tabular-nums; }
+.scroll-ring:hover { background: #f4fbff; border-color: #408fce; }
+
+/* Developer Mode: a single instrument housing for the gauge and its return control. */
+.floating-scroll--developer {
+  display: grid;
+  gap: 3px;
+  width: 114px;
+  padding: 7px 7px 6px;
+  background: linear-gradient(155deg, #23313b, #100f13 70%);
+  border: 1px solid #456174;
+  border-top-color: #6593a9;
+  border-bottom-color: var(--signal-green-dim);
+  border-radius: 9px 9px 5px 5px;
+  box-shadow: 0 10px 30px #0009, inset 0 0 0 2px #101820;
+}
+.speedometer { min-width: 0; }
+.speedometer-dial {
+  display: block;
+  width: 100%;
+  padding: 2px 1px 0;
+  border: 0;
+  border-radius: 3px;
+  background: radial-gradient(ellipse at 50% 35%, #183345, #0a1119 70%);
+  cursor: pointer;
+  color: #c9efff;
+  font-family: var(--heading);
+  --gauge-percent: 0;
+  --gauge-angle: -125deg;
+}
+.speedometer-dial svg { display: block; width: 100%; height: auto; overflow: visible; }
+.speedometer-track, .speedometer-arc { fill: none; stroke-width: 3.2; stroke-linecap: round; }
+.speedometer-track { stroke: #344a57; }
+.speedometer-arc {
+  stroke: url(#speedometer-gradient);
+  stroke-dasharray: 100;
+  stroke-dashoffset: calc(100 - var(--gauge-percent));
+  transition: stroke-dashoffset .12s linear;
+}
+.speedometer-dial .major-tick { stroke: #a9cbd9; stroke-width: 1.15; }
+.speedometer-dial .minor-tick { stroke: #597887; stroke-width: .75; }
+.speedometer-scale { font-size: 7px; fill: #a9cbd9; font-weight: 600; }
+.speedometer-needle { transform-box: fill-box; transform-origin: 50% calc(100% - 1px); transform: rotate(var(--gauge-angle)); transition: transform .12s linear; }
+.speedometer-needle path { fill: var(--signal-green); }
+.speedometer-hub { fill: #afdef0; stroke: #0b1720; stroke-width: 1; }
+.speedometer-value { fill: #c9efff; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.speedometer-caption { fill: #a5bacb; font-size: 6px; letter-spacing: 1.25px; }
+.speedometer-dial:hover .speedometer-hub { fill: var(--signal-green); }
+.speedometer-top {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  min-height: 32px;
+  padding: 3px 6px;
+  border: 1px solid #34594d;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #1b302d, #101d1b);
+  color: #b7e1cb;
+  font: 600 10px/1.25 var(--heading);
+  letter-spacing: 1.6px;
+  cursor: pointer;
+}
+.speedometer-top svg { width: 17px; height: 17px; color: var(--signal-green); }
+.speedometer-top:hover { color: #e3f9ee; border-color: var(--signal-green); background: #183c2c; }
+.speedometer-top:active { background: #0d2018; }
+
+/* The existing secret message opens above the dock rather than below the navbar. */
+.rally-easter-egg {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  z-index: 3;
+  width: min(280px, calc(100vw - 32px));
+  max-height: min(52vh, 300px);
+  overflow-y: auto;
+  text-align: left;
+  background: #111c21;
+  border: 1px solid #466b65;
+  border-left: 3px solid var(--signal-green);
+  padding: 15px 20px;
+  box-shadow: 0 10px 36px #02080fb0;
+}
+.rally-easter-egg strong { display: block; font-size: 17px; margin-block: 6px; }
+.rally-easter-egg p { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.rally-easter-egg .rally-egg-status, .rally-easter-egg span { color: var(--signal-green); font-size: 10px; letter-spacing: 1px; font-weight: 600; }
+.rally-easter-egg span { display: block; margin-top: 10px; }
+.rally-egg-close { position: absolute; right: 8px; top: 8px; color: var(--text); background: transparent; border: 0; font-size: 20px; line-height: 1; cursor: pointer; padding: 4px; }
+
+@media (max-width: 720px) {
+  .floating-scroll { right: max(10px, env(safe-area-inset-right, 0px)); bottom: max(10px, env(safe-area-inset-bottom, 0px)); }
+  .scroll-ring { width: 54px; height: 54px; }
+  .floating-scroll--developer { width: 100px; padding: 5px; }
+  .speedometer-top { min-height: 44px; }
+  /* Keep the last line in the footer visible when the visitor reaches the bottom. */
+  .portfolio-content #footer { padding-bottom: max(74px, calc(env(safe-area-inset-bottom, 0px) + 64px)); }
+  [data-mode="developer"] .portfolio-content #footer { padding-bottom: max(130px, calc(env(safe-area-inset-bottom, 0px) + 120px)); }
+}

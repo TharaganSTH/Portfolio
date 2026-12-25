@@ -441,6 +441,7 @@ section {
    SCROLL BAR
 ========================= */
 
+/* Legacy header progress strip, retained for reference.
 #scroll-progress {
   position: fixed;
   top: 0;
@@ -462,6 +463,7 @@ section {
 
   transition: width .08s linear;
 }
+*/
 
 /* =========================
    NAVBAR

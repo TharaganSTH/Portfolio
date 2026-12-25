@@ -52,15 +52,24 @@ The site respects prefers-reduced-motion by suppressing the glitch and sweep ani
   the same 50px width and 4px corner radius as the professional logo.
 - Both navigation lists wrap at narrow widths; the scroll hook measures the header
   height to keep section anchors and the hero clear of the fixed navigation.
-- Professional Mode retains its simple page-progress bar and the portrait hold
-  remains linear. The developer navbar instead shows a 0–100% speedometer dial.
-  The hook maps scroll percentage to a -125° to +125° needle angle, an arc fill
-  and a numeric readout.
+- Both modes have a floating progress control in the bottom-right corner.
+  The professional circle combines its progress ring with an up-arrow button.
+  The developer instrument pod contains a 0–100% speedometer and a separate
+  matching TOP button. The existing portrait hold remains linear.
+  The hook uses one progress ref and maps scroll percentage to a ring/arc fill,
+  a -125° to +125° needle angle and a numeric readout.
+  `src/components/ScrollProgress.jsx` controls placement and back-to-top behavior;
+  `src/styles/scroll-progress.css` defines both instrument designs.
 - Hidden rally Easter egg: activate the dial three times in quick succession
   (within 2.2s between activations). A small stage-unlocked message appears; it
   can be dismissed via the close button, Escape or another dial activation.
-- Developer typography uses Chakra Petch. Charcoal carbon-weave panels retain
-  blue outlines; green is reserved for signals, command prompts and a few accents.
+- Developer typography uses Chakra Petch. Charcoal carbon-weave panels use
+  two perpendicular gradients in alternating checkerboard tiles and a shared
+  large lighting gradient, so the cross-fibers have a less prominent sheen.
+  Adjust `--carbon-cell`, `--carbon-tile` (twice the cell size), and
+  `--carbon-lighting` in developer-mode.css. No background image is involved.
+  Darker green (`--signal-green`) accents section labels, navigation, trace lines,
+  commands and technical tags without replacing the main blue palette.
 - Two continuously scrolling decorative traces at the bottom of the developer
   hero are separate from the Engineering Lab. They stop with reduced motion.
   The telemetry simulator itself remains unchanged.

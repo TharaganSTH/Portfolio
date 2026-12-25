@@ -55,7 +55,7 @@ export default function ScrollSpeedometer({ gaugeRef }) {
             <linearGradient id="speedometer-gradient" x1="0" y1="0" x2="1" y2="0">
               <stop stopColor="#4c8ff2" />
               <stop offset=".65" stopColor="#66d8ff" />
-              <stop offset="1" stopColor="#71e5a5" />
+              <stop offset="1" stopColor="var(--signal-green)" />
             </linearGradient>
           </defs>
           <path className="speedometer-track" d={arc} />
