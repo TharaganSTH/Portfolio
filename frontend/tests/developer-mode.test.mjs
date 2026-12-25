@@ -51,6 +51,19 @@ test("developer-only views render without changing professional content", async 
       "https://github.com/TharaganSTH/Portfolio",
     ].sort();
     for (const markup of [professional, developer]) {
+      const industryCards = markup.split('<div class="project"').filter((card) =>
+        card.includes("Acumen Intelligence — Internal Application")
+      );
+      assert.equal(industryCards.length, 2);
+      assert.ok(industryCards.some((card) => card.includes("Client Review &amp; Feedback Portal")));
+      assert.ok(industryCards.some((card) => card.includes("Customer Relationship Management Application")));
+      for (const card of industryCards) {
+        assert.ok(card.includes("Project overview"));
+        assert.ok(!card.includes('class="architecture-report"'));
+        assert.ok(!card.includes('class="project-actions"'));
+        assert.ok(!card.includes("href="));
+      }
+
       const repositoryLinks = [...markup.matchAll(/href="(https:\/\/github\.com\/[^"]+)"/g)].map((match) => match[1]).sort();
       assert.deepEqual(repositoryLinks, publicUrls);
     }

@@ -36,6 +36,20 @@ const projects = [
   },
 
   {
+    title: "Client Review & Feedback Portal",
+    subtitle: "Acumen Intelligence — Internal Application",
+    summary: "Contributed to the development of an internal web application for reviewing creative work and collecting client feedback.",
+    tags: ["JavaScript", "Python", "React", "Next.js", "FastAPI", "PostgreSQL"],
+  },
+
+  {
+    title: "Customer Relationship Management Application",
+    subtitle: "Acumen Intelligence — Internal Application",
+    summary: "Contributed to the development of a web-based CRM application for organizing and managing business contact information.",
+    tags: ["JavaScript", "Node.js", "Express.js", "MySQL", "Vite", "Tailwind CSS"],
+  },
+
+  {
     title: "Baby Eye Tracking System",
     subtitle: "Software Development Group Project",
     problem: "Vision-related issues in infants are hard to detect early without specialized clinical equipment.",
