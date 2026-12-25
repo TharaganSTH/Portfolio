@@ -267,31 +267,51 @@ html[data-mode="developer"] {
 [data-mode="developer"] .footer-label { color: var(--signal-green); }
 
 .engineering-lab { position: relative; overflow: hidden; }
-.lab-grid { max-width: 1100px; margin: auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; text-align: left; }
+.lab-grid { max-width: 1100px; margin: auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 240px); align-items: start; gap: 20px; text-align: left; }
 .lab-panel { padding: clamp(18px, 3vw, 30px); }
 .lab-note { color: var(--muted); font-size: 13px; margin: 8px 0 18px; }
-.lab-readouts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.lab-readouts div { padding: 12px; border: 1px solid #38566b; min-width: 0; }
-.lab-readouts span { font-size: 12px; color: #a5bacb; display: block; }
-.lab-readouts strong { font: 600 clamp(20px, 3vw, 28px)/1.5 var(--tech-mono); color: #65d8f6; }
-.lab-readouts small { font-size: 11px; }
-.telemetry-chart {
-  height: 105px;
-  margin: 16px 0;
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  align-items: end;
-  gap: 4px;
-  padding: 8px;
-  border: 1px solid #38566b;
-  background: repeating-linear-gradient(0deg, transparent 0 19px, #38608055 19px 20px), #091926;
+/* Compact, optional motorsport interaction; the IoT project remains the focus. */
+.rev-demo { width: min(100%, 240px); padding: 16px; min-width: 0; }
+[data-mode="developer"] .lab-panel.rev-demo h3 { font-size: 16px; }
+.rev-demo-note { margin: 3px 0 12px; font-size: 11px; color: var(--muted); line-height: 1.4; }
+.rev-demo-controls { display: grid; grid-template-columns: minmax(0, 1fr) 48px; align-items: center; gap: 10px; }
+.rev-readout { display: flex; flex-direction: column; align-items: flex-start; font-family: var(--tech-mono); }
+.rev-readout span { font-size: 11px; color: var(--muted); }
+.rev-readout strong { color: #65d8f6; font-size: clamp(24px, 3vw, 30px); font-weight: 600; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.rev-readout small { color: var(--signal-green); font-size: 11px; }
+.rev-pedal {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 70px;
+  padding: 5px;
+  border: 1px solid #526674;
+  border-radius: 5px 5px 8px 8px;
+  background: linear-gradient(105deg, #313a41, #13191f 36%, #20282e 74%, #090f15);
+  box-shadow: inset 0 1px 1px #8999a34d, 0 4px 0 #05080c, 0 6px 10px #0007;
+  color: inherit;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
 }
-.telemetry-chart i { flex: 1; background: linear-gradient(#65d8f6, #325a9c); height: var(--sample); transition: height .3s ease; }
-.telemetry-sweep { position: absolute; inset-block: 0; width: 1px; background: #a3eeff; box-shadow: 0 0 10px #65d8f6; animation: telemetry-sweep 5s linear infinite; }
-@keyframes telemetry-sweep { from { left: 0; } to { left: 100%; } }
-.lab-panel label { display: flex; justify-content: space-between; font: 500 12px/1.5 var(--tech-mono); }
-.lab-panel input { width: 100%; accent-color: #65d8f6; margin-top: 14px; }
+.rev-pedal-grip {
+  width: 100%;
+  height: 100%;
+  border-radius: 3px 3px 6px 6px;
+  background: repeating-linear-gradient(0deg, #090e12 0 5px, #242c32 5px 7px, #52616a 7px 8px);
+  border: 1px solid #0a1015;
+  pointer-events: none;
+}
+.rev-pedal:hover { border-color: var(--signal-green); }
+.rev-pedal:focus-visible { outline: 2px solid #65d8f6; outline-offset: 4px; }
+.rev-pedal[aria-pressed="true"] {
+  transform: translateY(3px) scale(.97);
+  border-color: var(--signal-green);
+  box-shadow: inset 0 2px 5px #0009, 0 1px 0 #05080c, 0 0 14px var(--signal-green-glow);
+}
+#rev-demo-hint { margin: 12px 0 0; color: var(--muted); font: 500 11px/1.4 var(--tech-mono); }
 .lab-flow { display: grid; gap: 6px; justify-items: stretch; text-align: center; font: 500 14px/1.5 var(--tech-mono); }
 .lab-flow span { padding: 10px; border: 1px solid #38566b; background: #081622; }
 .lab-flow small { color: #a5bacb; font-size: 11px; }
@@ -314,6 +334,7 @@ html[data-mode="developer"] {
   #navbar ul { overflow: visible; flex-wrap: wrap; white-space: normal; justify-content: center; padding: 0 0 6px; gap: 10px 18px; }
   .nav-link { flex-shrink: 0; }
   .lab-grid { grid-template-columns: minmax(0, 1fr); }
+  .rev-demo { justify-self: center; }
   [data-mode="developer"] #header { padding-top: max(145px, calc(var(--nav-height, 100px) + 35px)); }
   [data-mode="developer"] .section { padding-block: 56px; }
   [data-mode="developer"] .intro-name { font-size: clamp(26px, 6.5vw, 45px); }
@@ -331,7 +352,6 @@ html[data-mode="developer"] {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; animation-iteration-count: 1 !important; }
   #intro, #intro-text, .photo-wrap, .section .section-label, .section h2,
   .skill, .project, .timeline-card, .education-card, .activity-card { opacity: 1; transform: none; }
-  .telemetry-sweep { display: none; }
   .hero-telemetry g { animation: none !important; }
 }
 

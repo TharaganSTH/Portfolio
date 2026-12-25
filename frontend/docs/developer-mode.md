@@ -25,7 +25,9 @@ No new runtime packages or generated images are required.
 - `src/styles/portrait-reveal.css`: clip-path strips, blend modes, scanline, turbo loader.
 - `src/styles/developer-mode.css`: scoped theme tokens, blueprint grid, angular panels,
   responsive adjustments and reduced-motion rules.
-- `src/components/EngineeringLab.jsx`: sample-data telemetry simulator and IoT flow.
+- `src/components/EngineeringLab.jsx`: primary IoT project flow, with a compact rev demo.
+- `src/components/RevDemo.jsx`: accelerator pedal and RPM display.
+- `src/hooks/useRevDemo.js`: pointer/keyboard input and frame-timed RPM response.
 - `src/components/Projects.jsx`: developer-only architecture summaries; shared data.
 
 ## Customization
@@ -35,7 +37,9 @@ developer import in PortraitReveal when the final portrait is ready. Keep a simi
 crop/aspect ratio for the bleed. Navbar uses the existing light/dark STH logo assets.
 Both icons are already present in public/. The mode is presentation only, not access control.
 
-The simulated RPM/boost are illustrative formulas, not car or sensor readings. IoT
+The rev demo is a fictional engine response (850–6,800 RPM), not car or sensor
+readings. Hold the pedal to increase revs and release it to return to idle. The
+hook uses time-based easing and stops requesting frames when it reaches the target. IoT
 protocol labels are topics of interest, not claims of experience. Project flows are
 high-level summaries of the existing project descriptions, not verified detailed designs.
 
@@ -43,7 +47,8 @@ high-level summaries of the existing project descriptions, not verified detailed
 Run `npm ci`, `npm run lint`, `npm run build`, and `npm run dev` from frontend/.
 Open the site and check idle hints, cancel a hold, complete a hold, verify the name
 appears during the veil, return via the navbar, and test touch/keyboard inputs.
-Check both modes on desktop and phone, and use the Engineering Lab slider.
+Check both modes on desktop and phone, and hold/release the Engineering Lab pedal with a mouse, touch, Space or Enter.
+Verify that cancellation or leaving the tab cannot leave the throttle active.
 The site respects prefers-reduced-motion by suppressing the glitch and sweep animations.
 
 ## Developer appearance refinements
@@ -74,7 +79,8 @@ The site respects prefers-reduced-motion by suppressing the glitch and sweep ani
   commands and technical tags without replacing the main blue palette.
 - Two continuously scrolling decorative traces at the bottom of the developer
   hero are separate from the Engineering Lab. They stop with reduced motion.
-  The telemetry simulator itself remains unchanged.
+  A small rev demo replaces the former telemetry chart, boost readout and slider;
+  the IoT architecture is now the main Engineering Lab content.
 
 To replace the developer portrait, edit only the `developerImage` import at the
 top of `src/components/PortraitReveal.jsx`. The same asset supplies its normal,
