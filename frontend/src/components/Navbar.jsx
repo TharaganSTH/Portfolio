@@ -67,7 +67,8 @@
 
 // Current implementation
 import professionalLogo from "../assets/STH_SE_turbo_final_light.png";
-import developerLogo from "../assets/STH_SE_turbo_final.png";
+import developerLogo from "../assets/STH_rally_turbo_final.png";
+import ScrollSpeedometer from "./ScrollSpeedometer";
 
 const links = [
   { id: "header", label: "Home", dev: "/home" },
@@ -80,7 +81,7 @@ const links = [
   { id: "contact", label: "Contact", dev: "/contact" },
 ];
 
-export default function Navbar({ activeSection, mode, onSwitch }) {
+export default function Navbar({ activeSection, mode, onSwitch, gaugeRef }) {
   const developer = mode === "developer";
   return (
     <nav id="navbar" aria-label="Portfolio navigation">
@@ -88,6 +89,7 @@ export default function Navbar({ activeSection, mode, onSwitch }) {
         <a className="nav-logo" href="#header" aria-label="Home">
           <img src={developer ? developerLogo : professionalLogo} alt="S.T.H" />
         </a>
+        {developer && <ScrollSpeedometer gaugeRef={gaugeRef} />}
         {developer && <button className="mode-return" type="button" onClick={() => onSwitch("professional")}>← Professional mode</button>}
       </div>
 
@@ -103,3 +105,4 @@ export default function Navbar({ activeSection, mode, onSwitch }) {
     </nav>
   );
 }
+

@@ -1,4 +1,5 @@
 import PortraitReveal from "./PortraitReveal";
+import TelemetryTrace from "./TelemetryTrace";
 
 function Header({ mode, ready, onSwitch }) {
   const developer = mode === "developer";
@@ -49,8 +50,10 @@ function Header({ mode, ready, onSwitch }) {
 
         <PortraitReveal mode={mode} ready={ready} onSwitch={onSwitch} />
       </div>
+      {developer && <TelemetryTrace />}
     </section>
   );
 }
 
 export default Header;
+

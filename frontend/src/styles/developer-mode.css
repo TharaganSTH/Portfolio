@@ -1,5 +1,5 @@
 /* Theme overrides only. Professional Mode keeps its original palette and layout. */
-@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap");
 
 :root { color-scheme: light; }
 section[id] { scroll-margin-top: calc(var(--nav-height, 64px) + 16px); }
@@ -29,9 +29,11 @@ html[data-mode="developer"] {
   --navbar-bg: #0a1725f5;
   --footer-bg: #08141f;
   --shadow-soft: 0 10px 30px #02080f55;
-  --heading: "JetBrains Mono", ui-monospace, monospace;
+  --heading: "Chakra Petch", "DM Sans", sans-serif;
   --code-bg: #081622;
-  --tech-mono: "JetBrains Mono", ui-monospace, monospace;
+  --tech-mono: "Chakra Petch", "DM Sans", sans-serif;
+  --signal-green: #75e5ad;
+  --carbon-base: #1b1f24;
 }
 [data-mode="developer"] body {
   background:
@@ -40,34 +42,109 @@ html[data-mode="developer"] {
     linear-gradient(90deg, #6dc9ff0a 1px, transparent 1px),
     var(--bg);
   background-size: auto, 32px 32px, 32px 32px, auto;
-  font-family: Inter, "DM Sans", sans-serif;
+  font-family: var(--heading);
 }
-[data-mode="developer"] #navbar { border-color: #3b5e72; gap: 16px; padding-inline: clamp(16px, 3vw, 52px); }
-[data-mode="developer"] .nav-logo { max-width: 72px; }
-[data-mode="developer"] .nav-logo img { width: 72px; max-width: 100%; border-radius: 0; }
-[data-mode="developer"] #navbar ul { gap: clamp(12px, 1.5vw, 24px); overflow-x: auto; scrollbar-width: thin; }
+/* The nav links wrap instead of scrolling inside the fixed header. */
+#navbar { min-height: 64px; height: auto; padding-block: 8px; overflow: visible; gap: 16px; }
+#navbar ul { flex-wrap: wrap; justify-content: flex-end; overflow: visible; row-gap: 10px; }
+.nav-logo { width: 50px; max-width: 50px; flex: 0 0 50px; }
+.nav-logo img { display: block; width: 50px; max-width: 100%; height: auto; border-radius: 4px; }
+[data-mode="developer"] #navbar { border-color: #3b5e72; gap: 12px; padding: 5px clamp(16px, 3vw, 52px); }
+[data-mode="developer"] #navbar ul { gap: 10px clamp(12px, 1.5vw, 24px); }
+[data-mode="developer"] .nav-brand { gap: 11px; }
 [data-mode="developer"] .nav-link { flex-shrink: 0; }
 [data-mode="developer"] .nav-link a { font: 500 11px/1.4 var(--tech-mono); letter-spacing: 0; text-transform: none; }
 [data-mode="developer"] .nav-link.active a { color: #a3eeff; }
+[data-mode="developer"] .nav-link.active a::after { background: var(--signal-green); }
 .mode-return {
   min-height: 36px;
   padding: 6px 10px;
   border: 1px solid #4d7189;
   background: #102638;
   color: #ccefff;
-  font: 500 11px/1.4 "JetBrains Mono", monospace;
+  font: 600 11px/1.4 var(--tech-mono);
   cursor: pointer;
 }
 .mode-return:hover { background: #20435b; }
-[data-mode="developer"] #scroll-progress {
-  height: 4px;
-  background: repeating-linear-gradient(90deg, #66d8ff 0 12px, #17374d 12px 15px);
-  box-shadow: 0 0 14px #66d8ff44;
+/* Developer Mode replaces the professional page bar with a true instrument dial. */
+.speedometer { flex: 0 0 auto; }
+.speedometer-dial {
+  display: block;
+  width: 86px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  cursor: pointer;
+  color: #c9efff;
+  font-family: var(--heading);
+  --gauge-percent: 0;
+  --gauge-angle: -125deg;
 }
+.speedometer-dial svg { display: block; width: 100%; height: auto; overflow: visible; }
+.speedometer-track, .speedometer-arc { fill: none; stroke-width: 3.2; stroke-linecap: round; }
+.speedometer-track { stroke: #344a57; }
+.speedometer-arc {
+  stroke: url(#speedometer-gradient);
+  stroke-dasharray: 100;
+  stroke-dashoffset: calc(100 - var(--gauge-percent));
+  transition: stroke-dashoffset .12s linear;
+}
+.speedometer-dial .major-tick { stroke: #a9cbd9; stroke-width: 1.15; }
+.speedometer-dial .minor-tick { stroke: #597887; stroke-width: .75; }
+.speedometer-scale { font-size: 7px; fill: #a9cbd9; font-weight: 600; }
+.speedometer-needle {
+  transform-origin: 52px 43px;
+  transform: rotate(var(--gauge-angle));
+  transition: transform .12s linear;
+}
+.speedometer-needle path { fill: var(--signal-green); }
+.speedometer-hub { fill: #afdef0; stroke: #0b1720; stroke-width: 1; }
+.speedometer-value { fill: #c9efff; font-size: 13px; font-weight: 700; }
+.speedometer-caption { fill: #a5bacb; font-size: 6px; letter-spacing: 1.25px; }
+.speedometer-dial:hover .speedometer-hub { fill: var(--signal-green); }
+.rally-easter-egg {
+  position: absolute;
+  right: 16px;
+  top: calc(100% + 8px);
+  z-index: 3;
+  width: min(280px, calc(100vw - 32px));
+  text-align: left;
+  background: #111c21;
+  border: 1px solid #466b65;
+  border-left: 3px solid var(--signal-green);
+  padding: 15px 20px;
+  box-shadow: 0 10px 36px #02080fb0;
+}
+.rally-easter-egg strong { display: block; font-size: 17px; margin-block: 6px; }
+.rally-easter-egg p { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.rally-easter-egg .rally-egg-status, .rally-easter-egg span { color: var(--signal-green); font-size: 10px; letter-spacing: 1px; font-weight: 600; }
+.rally-easter-egg span { display: block; margin-top: 10px; }
+.rally-egg-close { position: absolute; right: 8px; top: 8px; color: var(--text); background: transparent; border: 0; font-size: 20px; line-height: 1; cursor: pointer; padding: 4px; }
+
 [data-mode="developer"] #header {
   background: radial-gradient(ellipse at 78% 35%, #183e5955, transparent 54%), transparent;
+  padding-top: max(120px, calc(var(--nav-height, 64px) + 40px));
   padding-bottom: 94px;
 }
+/* Continuous visual signals along the hero edge; not lab measurements or a portrait HUD. */
+[data-mode="developer"] #header .hero-telemetry {
+  position: absolute;
+  inset: auto 0 0;
+  height: 80px;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: .62;
+  background: linear-gradient(transparent, #0d263455);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.hero-telemetry svg { display: block; width: 100%; height: 100%; overflow: hidden; }
+.hero-telemetry path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.hero-telemetry g { transform-box: fill-box; animation: hero-telemetry-flow 13s linear infinite; }
+.hero-telemetry .trace-blue path { stroke: #66d8ff; stroke-width: 1.5; opacity: .75; }
+.hero-telemetry .trace-green { animation-duration: 21s; }
+.hero-telemetry .trace-green path { stroke: var(--signal-green); stroke-width: 1.2; opacity: .65; }
+@keyframes hero-telemetry-flow { to { transform: translateX(-50%); } }
 [data-mode="developer"] #header::before,
 [data-mode="developer"] #profile::before,
 [data-mode="developer"] #learning::before,
@@ -83,6 +160,7 @@ html[data-mode="developer"] {
   padding-block: 72px;
 }
 [data-mode="developer"] .section:nth-of-type(even) { background: #0c1c2a80; }
+[data-mode="developer"] :is(h1, h2, h3, h4, button, input, code) { font-family: var(--heading); }
 [data-mode="developer"] .section h2 {
   font: 600 clamp(24px, 3vw, 35px)/1.25 var(--tech-mono);
   letter-spacing: -.05em;
@@ -106,7 +184,7 @@ html[data-mode="developer"] {
 }
 [data-mode="developer"] #intro-text { padding-left: 0; }
 [data-mode="developer"] .developer-intro .terminal-command {
-  color: #65d8f6;
+  color: var(--signal-green);
   font-family: var(--tech-mono);
   margin: 12px 0 3px;
 }
@@ -142,9 +220,11 @@ html[data-mode="developer"] {
   border: 1px solid #294558;
   border-radius: 2px;
   box-shadow: none;
+  /* Charcoal carbon weave, with the original cyan edges kept separate. */
   background:
-    repeating-linear-gradient(135deg, #7ea9c105 0 2px, transparent 2px 7px),
-    var(--surface);
+    repeating-linear-gradient(45deg, #ffffff04 0 2px, transparent 2px 6px),
+    repeating-linear-gradient(135deg, #ffffff03 0 2px, #00000008 2px 6px),
+    linear-gradient(155deg, #24292f, var(--carbon-base) 55%, #161a1f);
   color: var(--text);
 }
 [data-mode="developer"] :is(.profile-card, .skill, .project, .education-card, .activity-card):hover {
@@ -172,9 +252,9 @@ html[data-mode="developer"] {
 [data-mode="developer"] .skill { text-align: left; min-height: 220px; padding: 25px; }
 [data-mode="developer"] .skill ul { display: grid; gap: 4px; }
 [data-mode="developer"] .skill li { border-bottom: 1px solid #284252; padding: 6px 0; margin: 0; }
-[data-mode="developer"] .skill li::before { content: "› "; color: #65d8f6; }
+[data-mode="developer"] .skill li::before { content: "› "; color: var(--signal-green); }
 [data-mode="developer"] .module-id,
-[data-mode="developer"] .project-reference { font: 500 11px/1.4 var(--tech-mono); color: #9e91f1; margin-bottom: 12px; }
+[data-mode="developer"] .project-reference { font: 500 11px/1.4 var(--tech-mono); color: var(--signal-green); margin-bottom: 12px; }
 [data-mode="developer"] .project { text-align: left; padding: clamp(20px, 3vw, 36px); }
 [data-mode="developer"] .project h4 { font-family: var(--tech-mono); color: #9cbdce; }
 [data-mode="developer"] .project-info { max-width: none; border-radius: 0; background: #0a1927; border-left: 2px solid #478aa8; }
@@ -228,8 +308,8 @@ html[data-mode="developer"] {
 .lab-protocols { display: flex; flex-wrap: wrap; gap: 6px; }
 @media (max-width: 1100px) {
   [data-mode="developer"] #navbar { height: auto; flex-direction: column; gap: 8px; padding: 10px 16px; }
-  [data-mode="developer"] #navbar ul { width: 100%; justify-content: flex-start; padding: 0 0 6px; }
-  [data-mode="developer"] #header { padding-top: 145px; }
+  [data-mode="developer"] #navbar ul { width: 100%; justify-content: center; padding: 0 0 6px; }
+  [data-mode="developer"] #header { padding-top: max(145px, calc(var(--nav-height, 100px) + 35px)); }
   #center { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 44px; padding-inline: 0; }
   #intro-text { padding-left: 0; min-width: 0; }
   .intro-name { font-size: clamp(40px, 5vw, 64px); overflow-wrap: anywhere; }
@@ -239,7 +319,8 @@ html[data-mode="developer"] {
   #center { grid-template-columns: minmax(0, 1fr); }
   #header { padding-top: max(140px, calc(var(--nav-height, 100px) + 32px)); padding-bottom: 80px; }
   .photo-wrap { width: min(260px, 100%); }
-  #navbar ul { scrollbar-width: none; }
+  #navbar { padding: 10px 16px; }
+  #navbar ul { overflow: visible; flex-wrap: wrap; white-space: normal; justify-content: center; padding: 0 0 6px; gap: 10px 18px; }
   .nav-link { flex-shrink: 0; }
   .lab-grid { grid-template-columns: minmax(0, 1fr); }
   [data-mode="developer"] #header { padding-top: max(145px, calc(var(--nav-height, 100px) + 35px)); }
@@ -248,12 +329,20 @@ html[data-mode="developer"] {
   [data-mode="developer"] .project-architecture li { width: 100%; }
   [data-mode="developer"] .project-architecture li + li::before { content: "↓ "; }
 }
+@media (max-width: 380px) {
+  [data-mode="developer"] #navbar { padding-inline: 12px; }
+  [data-mode="developer"] .nav-brand { gap: 8px; }
+  .speedometer-dial { width: 75px; }
+  .mode-return { padding-inline: 7px; }
+  [data-mode="developer"] #navbar ul { gap: 9px 13px; }
+}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; animation-iteration-count: 1 !important; }
   #intro, #intro-text, .photo-wrap, .section .section-label, .section h2,
   .skill, .project, .timeline-card, .education-card, .activity-card { opacity: 1; transform: none; }
   .telemetry-sweep { display: none; }
+  .hero-telemetry g { animation: none !important; }
 }
 
 /* On small screens, surface the portrait and its hint before the long bio.
@@ -269,3 +358,4 @@ html[data-mode="developer"] {
   .hero-buttons { order: 4; margin-top: 0; }
   .developer-intro .terminal-command { margin-top: 0; }
 }
+

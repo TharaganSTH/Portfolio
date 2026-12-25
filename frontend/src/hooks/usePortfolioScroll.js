@@ -2,7 +2,7 @@ import { useEffect } from "react";
 
 const aliases = { learning: "profile", activities: "education" };
 
-export default function usePortfolioScroll(mode, setActiveSection, progressRef) {
+export default function usePortfolioScroll(mode, setActiveSection, progressRef, gaugeRef) {
   useEffect(() => {
     const sections = [...document.querySelectorAll("section[id]")];
     const nav = document.getElementById("navbar");
@@ -13,6 +13,15 @@ export default function usePortfolioScroll(mode, setActiveSection, progressRef) 
       const distance = root.scrollHeight - window.innerHeight;
       const percent = distance > 0 ? Math.min(100, Math.max(0, window.scrollY / distance * 100)) : 0;
       if (progressRef.current) progressRef.current.style.width = `${percent}%`;
+      // The speedometer uses the same actual scroll position, without re-rendering App.
+      if (gaugeRef.current) {
+        const gauge = gaugeRef.current;
+        const rounded = Math.round(percent);
+        gauge.style.setProperty("--gauge-percent", String(percent));
+        gauge.style.setProperty("--gauge-angle", `${-125 + percent * 2.5}deg`);
+        gauge.querySelector("[data-gauge-value]").textContent = `${rounded}%`;
+        gauge.setAttribute("aria-label", `Page progress: ${rounded} percent. Activate three times for a hidden detail.`);
+      }
       if (nav) root.style.setProperty("--nav-height", `${nav.offsetHeight}px`);
 
       const checkLine = Math.max((nav?.offsetHeight || 64) + 8, window.innerHeight * 0.4);
@@ -58,5 +67,6 @@ export default function usePortfolioScroll(mode, setActiveSection, progressRef) 
       resize?.disconnect();
       observer?.disconnect();
     };
-  }, [mode, setActiveSection, progressRef]);
+  }, [mode, setActiveSection, progressRef, gaugeRef]);
 }
+

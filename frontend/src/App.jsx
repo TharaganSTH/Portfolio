@@ -584,6 +584,7 @@ function App() {
   const [loading, setLoading] = useState(() =>
     !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const progressRef = useRef(null);
+  const gaugeRef = useRef(null);
   const { mode, transition, switchMode } = usePortfolioMode();
   const developer = mode === "developer";
 
@@ -592,7 +593,7 @@ function App() {
     return () => window.clearTimeout(timer);
   }, []);
 
-  usePortfolioScroll(mode, setActiveSection, progressRef);
+  usePortfolioScroll(mode, setActiveSection, progressRef, gaugeRef);
 
   return (
     <>
@@ -605,9 +606,9 @@ function App() {
           </div>
         </div>
       )}
-      <div id="scroll-progress" ref={progressRef} aria-hidden="true" />
+      {!developer && <div id="scroll-progress" ref={progressRef} aria-hidden="true" />}
       <div className="portfolio-content" inert={Boolean(transition) || loading}>
-        <Navbar activeSection={activeSection} mode={mode} onSwitch={switchMode} />
+        <Navbar activeSection={activeSection} mode={mode} onSwitch={switchMode} gaugeRef={gaugeRef} />
         <main>
           <Header mode={mode} ready={!loading && !transition} onSwitch={switchMode} />
           <CareerProfile />
@@ -628,3 +629,4 @@ function App() {
 }
 
 export default App;
+
