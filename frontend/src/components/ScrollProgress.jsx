@@ -31,11 +31,11 @@ function AcceleratorPedal() {
   );
 }
 
-export default function ScrollProgress({ mode, progressRef }) {
+export default function ScrollProgress({ mode, progressRef, onRallyOpen }) {
   if (mode === "developer") {
     return (
       <div className="floating-scroll floating-scroll--developer">
-        <ScrollSpeedometer gaugeRef={progressRef} />
+        <ScrollSpeedometer gaugeRef={progressRef} onRallyOpen={onRallyOpen} />
         <button type="button" className="speedometer-top" onClick={backToTop}
           title="Back to top" aria-label="Back to top">
           <AcceleratorPedal />

@@ -565,6 +565,7 @@ import "./styles/developer-mode.css";
 import "./styles/scroll-progress.css";
 import "./styles/developer-workspace.css";
 import "./styles/professional-background.css";
+import "./styles/rally-challenge.css";
 
 import Navbar from "./components/Navbar";
 import CircuitBackplane from "./components/CircuitBackplane";
@@ -583,6 +584,7 @@ import CurrentlyLearning from "./components/CurrentlyLearning";
 import EngineeringLab from "./components/EngineeringLab";
 import ModeTransition from "./components/ModeTransition";
 import ScrollProgress from "./components/ScrollProgress";
+import RallyChallenge from "./components/RallyChallenge";
 import usePortfolioMode from "./hooks/usePortfolioMode";
 import usePortfolioScroll from "./hooks/usePortfolioScroll";
 
@@ -590,6 +592,7 @@ function App() {
   const [activeSection, setActiveSection] = useState("header");
   const [loading, setLoading] = useState(() =>
     !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [rallyOpen, setRallyOpen] = useState(false);
   const progressRef = useRef(null);
   const { mode, transition, switchMode } = usePortfolioMode();
   const developer = mode === "developer";
@@ -600,6 +603,15 @@ function App() {
   }, []);
 
   usePortfolioScroll(mode, setActiveSection, progressRef);
+
+  function openRally() {
+    if (developer && !transition && !loading) setRallyOpen(true);
+  }
+
+  function changeMode(target) {
+    setRallyOpen(false);
+    switchMode(target);
+  }
 
   return (
     <>
@@ -613,11 +625,11 @@ function App() {
         </div>
       )}
       <div className="portfolio-content" inert={Boolean(transition) || loading}>
-        <Navbar activeSection={activeSection} mode={mode} onSwitch={switchMode} />
+        <Navbar activeSection={activeSection} mode={mode} onSwitch={changeMode} onRallyOpen={openRally} />
         {developer ? <InteractiveBackground /> : <OceanBackground />}
         <main>
           {developer && <CircuitBackplane />}
-          <Header mode={mode} ready={!loading && !transition} onSwitch={switchMode} />
+          <Header mode={mode} ready={!loading && !transition} onSwitch={changeMode} />
           <CareerProfile />
           <CurrentlyLearning />
           <Skills mode={mode} />
@@ -628,9 +640,10 @@ function App() {
           {developer && <EngineeringLab />}
           <Contact />
         </main>
-        <Footer mode={mode} onSwitch={switchMode} />
-        <ScrollProgress mode={mode} progressRef={progressRef} />
+        <Footer mode={mode} onSwitch={changeMode} />
+        <ScrollProgress mode={mode} progressRef={progressRef} onRallyOpen={openRally} />
       </div>
+      {developer && rallyOpen && !transition && <RallyChallenge onClose={() => setRallyOpen(false)} />}
       <ModeTransition transition={transition} />
     </>
   );

@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+import { useRef } from "react";
+import { rallyTap } from "../data/rallyChallenge";
 
 const center = { x: 52, y: 43 };
 const radius = 32;
@@ -19,22 +20,13 @@ const ticks = Array.from({ length: 21 }, (_, index) => {
   return { outer: point(angle, 38), inner: point(angle, index % 5 === 0 ? 33 : 35) };
 });
 
-export default function ScrollSpeedometer({ gaugeRef }) {
-  const presses = useRef({ count: 0, time: 0 });
-  const [revealed, setRevealed] = useState(false);
+export default function ScrollSpeedometer({ gaugeRef, onRallyOpen }) {
+  const presses = useRef({ count: 0, startedAt: 0 });
 
   function activate() {
-    if (revealed) {
-      setRevealed(false);
-      return;
-    }
-    const now = performance.now();
-    const count = now - presses.current.time <= 2200 ? presses.current.count + 1 : 1;
-    presses.current = { count, time: now };
-    if (count >= 3) {
-      presses.current = { count: 0, time: 0 };
-      setRevealed(true);
-    }
+    const next = rallyTap(presses.current, performance.now());
+    presses.current = next;
+    if (next.unlocked) onRallyOpen?.();
   }
 
   return (
@@ -45,10 +37,9 @@ export default function ScrollSpeedometer({ gaugeRef }) {
         ref={gaugeRef}
         title="Page progress"
         aria-label="Page progress: 0 percent. Activate three times for a hidden detail."
-        aria-expanded={revealed}
-        aria-controls={revealed ? "rally-easter-egg" : undefined}
+        aria-haspopup="dialog"
         onClick={activate}
-        onKeyDown={(event) => { if (event.key === "Escape") setRevealed(false); }}
+        onKeyDown={(event) => { if (event.repeat && (event.key === " " || event.key === "Enter")) event.preventDefault(); }}
       >
         <svg viewBox="0 -7 104 76" aria-hidden="true" focusable="false">
           <defs>
@@ -75,15 +66,6 @@ export default function ScrollSpeedometer({ gaugeRef }) {
           <text x="52" y="67" textAnchor="middle" className="speedometer-caption">PAGE</text>
         </svg>
       </button>
-      {revealed && (
-        <div id="rally-easter-egg" className="rally-easter-egg" role="region" aria-label="Hidden rally message">
-          <button type="button" className="rally-egg-close" aria-label="Close rally message" onClick={() => setRevealed(false)}>×</button>
-          <p className="rally-egg-status" role="status">▰ STAGE UNLOCKED</p>
-          <strong>Rally mode // STH</strong>
-          <p>One stage at a time. Keep learning, keep pushing.</p>
-          <span>PACE NOTE: CLEAN LINE · FULL FOCUS</span>
-        </div>
-      )}
     </div>
   );
 }

@@ -7,6 +7,49 @@ import { transitionTiming, DEVELOPER_BOOT_STAGES } from "../src/data/modeTransit
 import projectArchitecture from "../src/data/projectArchitecture.js";
 import { carbonLight, fieldDot, gridScrollOffset, pointerInfluence, FIELD_RADIUS, LIGHT_REACH } from "../src/data/pointerField.js";
 import { createWaterField, disturbWater, oceanColor, stepWater, waterReflection } from "../src/data/waterField.js";
+import {
+  RALLY_IGNITION_STAGES, RALLY_BOOT_MS, RALLY_TAP_WINDOW_MS, RALLY_LIGHT_COUNT,
+  RALLY_GO_MIN_MS, RALLY_GO_MAX_MS, rallyTap, rallySchedule, rallyResult, validRallyBest,
+} from "../src/data/rallyChallenge.js";
+
+test("rally secret requires three activations in one quick window", () => {
+  let press = rallyTap({ count: 0, startedAt: 0 }, 100);
+  assert.equal(press.unlocked, false);
+  press = rallyTap(press, 650);
+  assert.equal(press.count, 2);
+  press = rallyTap(press, 1300);
+  assert.equal(press.unlocked, true);
+  assert.equal(press.count, 0);
+  const first = rallyTap(press, 2000);
+  const late = rallyTap(first, 2000 + RALLY_TAP_WINDOW_MS + 1);
+  assert.equal(late.unlocked, false);
+  assert.equal(late.count, 1);
+});
+
+test("rally ignition and randomized start signals follow their intended sequence", () => {
+  assert.ok(RALLY_IGNITION_STAGES.every((stage, i) => i === 0 || stage.at > RALLY_IGNITION_STAGES[i - 1].at));
+  assert.ok(RALLY_BOOT_MS > RALLY_IGNITION_STAGES.at(-1).at);
+  const quick = rallySchedule(0);
+  const slow = rallySchedule(1);
+  assert.equal(quick.lights.length, RALLY_LIGHT_COUNT);
+  assert.deepEqual(quick.lights.map((light) => light.count), [1, 2, 3, 4, 5]);
+  assert.ok(quick.lights.every((light, i) => i === 0 || light.at > quick.lights[i - 1].at));
+  assert.equal(quick.goAt - quick.lights.at(-1).at, RALLY_GO_MIN_MS);
+  assert.equal(slow.goAt - slow.lights.at(-1).at, RALLY_GO_MAX_MS);
+  assert.ok(rallySchedule(.6).goAt > quick.goAt && rallySchedule(.6).goAt < slow.goAt);
+});
+
+test("early starts never record a time, valid results update only the faster personal best", () => {
+  assert.deepEqual(rallyResult("countdown", null, 900, 200), { phase: "false-start", time: null, best: 200, newBest: false });
+  assert.equal(rallyResult("go", null, 1100, null).phase, "false-start");
+  assert.equal(rallyResult("go", 1100, 1099, null).phase, "false-start");
+  assert.deepEqual(rallyResult("go", 1000, 1182.4, null), { phase: "result", time: 182, best: 182, newBest: true });
+  assert.deepEqual(rallyResult("go", 1000, 1285, 182), { phase: "result", time: 285, best: 182, newBest: false });
+  assert.equal(rallyResult("go", 1000, 1170, 182).best, 170);
+  assert.equal(rallyResult("result", null, 1300, 182), null);
+  assert.equal(validRallyBest("182"), 182);
+  for (const invalid of [null, undefined, "", 0, -5, "NaN", Infinity, 182.5]) assert.equal(validRallyBest(invalid), null);
+});
 
 test("cursor field is local, directional and returns to its static grid", () => {
   const pointer = { x: 100, y: 100, strength: 1 };
@@ -100,6 +143,22 @@ test("developer-only views render without changing professional content", async 
     assert.ok(markup.includes('class="professional-ocean-background"'));
     assert.ok(markup.includes('aria-hidden="true"'));
     assert.ok(!markup.includes("developer-interactive-background"));
+  });
+
+  await t.test("rally unlock controls and ignition are exclusive to developer mode", async () => {
+    const handler = () => {};
+    const developerNav = await render("Navbar", { mode: "developer", activeSection: "header", onSwitch: handler, onRallyOpen: handler });
+    const professionalNav = await render("Navbar", { mode: "professional", activeSection: "header", onSwitch: handler, onRallyOpen: handler });
+    assert.ok(developerNav.includes("rally-logo") && developerNav.includes("Hold Space"));
+    assert.ok(professionalNav.includes('aria-label="Home"') && !professionalNav.includes("rally-logo"));
+    const developerProgress = await render("ScrollProgress", { mode: "developer", onRallyOpen: handler });
+    const professionalProgress = await render("ScrollProgress", { mode: "professional", onRallyOpen: handler });
+    assert.ok(developerProgress.includes('aria-haspopup="dialog"') && developerProgress.includes("Activate three times"));
+    assert.ok(!developerProgress.includes("rally-easter-egg"));
+    assert.ok(professionalProgress.includes("scroll-ring") && !professionalProgress.includes("hidden detail"));
+    const boot = await render("RallyChallenge", { onClose: handler });
+    assert.ok(boot.includes("<dialog") && boot.includes('id="rally-challenge"') && boot.includes("ECU INITIALIZING"));
+    assert.ok(boot.includes("RALLY SYSTEM ACTIVE") && boot.includes("Exit rally challenge"));
   });
 
   await t.test("project reports", async () => {

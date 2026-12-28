@@ -68,6 +68,7 @@
 // Current implementation
 import professionalLogo from "../assets/STH_SE_turbo_final_light.png";
 import developerLogo from "../assets/STH_rally_turbo_final.png";
+import RallyLogo from "./RallyLogo";
 
 const links = [
   { id: "header", label: "Home", dev: "/home" },
@@ -80,14 +81,16 @@ const links = [
   { id: "contact", label: "Contact", dev: "/contact" },
 ];
 
-export default function Navbar({ activeSection, mode, onSwitch }) {
+export default function Navbar({ activeSection, mode, onSwitch, onRallyOpen }) {
   const developer = mode === "developer";
   return (
     <nav id="navbar" aria-label="Portfolio navigation">
       <div className="nav-brand">
-        <a className="nav-logo" href="#header" aria-label="Home">
-          <img src={developer ? developerLogo : professionalLogo} alt="S.T.H" />
-        </a>
+        {developer ? <RallyLogo src={developerLogo} onUnlock={onRallyOpen} /> : (
+          <a className="nav-logo" href="#header" aria-label="Home">
+            <img src={professionalLogo} alt="S.T.H" />
+          </a>
+        )}
         {developer && <button className="mode-return" type="button" onClick={() => onSwitch("professional")}>← Professional mode</button>}
       </div>
 
