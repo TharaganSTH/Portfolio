@@ -5,6 +5,28 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { createServer } from "vite";
 import { transitionTiming, DEVELOPER_BOOT_STAGES } from "../src/data/modeTransition.js";
 import projectArchitecture from "../src/data/projectArchitecture.js";
+import { carbonLight, fieldDot, pointerInfluence, FIELD_RADIUS, LIGHT_REACH } from "../src/data/pointerField.js";
+
+test("cursor field is local, directional and returns to its static grid", () => {
+  const pointer = { x: 100, y: 100, strength: 1 };
+  const near = fieldDot(120, 100, pointer);
+  assert.ok(near.x > 120 && near.dx > 0 && near.dy === 0);
+  assert.ok(near.influence > fieldDot(190, 100, pointer).influence);
+  assert.equal(fieldDot(100 + FIELD_RADIUS, 100, pointer).influence, 0);
+  assert.equal(fieldDot(120, 100, { ...pointer, strength: 0 }).influence, 0);
+  assert.equal(pointerInfluence(0), 1);
+  assert.equal(pointerInfluence(FIELD_RADIUS), 0);
+});
+
+test("carbon glare shares the viewport cursor and fades across card gaps", () => {
+  const card = { left: 100, top: 100, width: 300, height: 200 };
+  const inside = carbonLight(card, { x: 150, y: 130, strength: 1 });
+  assert.deepEqual(inside, { x: 50, y: 30, strength: 1 });
+  const outside = carbonLight(card, { x: 70, y: 150, strength: 1 });
+  assert.ok(outside.x < 0 && outside.strength > 0 && outside.strength < 1);
+  assert.equal(carbonLight(card, { x: 100 - LIGHT_REACH, y: 150, strength: 1 }).strength, 0);
+  assert.equal(carbonLight(card, { x: 150, y: 130, strength: 0 }).strength, 0);
+});
 
 test("transition milestones are ordered and swap before the name is shown", () => {
   for (const target of ["developer", "professional"]) {
@@ -36,6 +58,13 @@ test("developer-only views render without changing professional content", async 
     const { default: Component } = await vite.ssrLoadModule("/src/components/" + name + ".jsx");
     return renderToStaticMarkup(React.createElement(Component, props));
   }
+
+  await t.test("decorative cursor field does not intercept page interaction", async () => {
+    const markup = await render("InteractiveBackground");
+    assert.ok(markup.includes('class="developer-interactive-background"'));
+    assert.ok(markup.includes('aria-hidden="true"'));
+    assert.ok(markup.includes("<canvas"));
+  });
 
   await t.test("project reports", async () => {
     const developer = await render("Projects", { mode: "developer" });

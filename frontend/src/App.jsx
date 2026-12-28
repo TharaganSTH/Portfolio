@@ -567,6 +567,7 @@ import "./styles/developer-workspace.css";
 
 import Navbar from "./components/Navbar";
 import CircuitBackplane from "./components/CircuitBackplane";
+import InteractiveBackground from "./components/InteractiveBackground";
 import Header from "./components/Header";
 import Skills from "./components/Skills";
 import Projects from "./components/Projects";
@@ -611,6 +612,7 @@ function App() {
       )}
       <div className="portfolio-content" inert={Boolean(transition) || loading}>
         <Navbar activeSection={activeSection} mode={mode} onSwitch={switchMode} />
+        {developer && <InteractiveBackground />}
         <main>
           {developer && <CircuitBackplane />}
           <Header mode={mode} ready={!loading && !transition} onSwitch={switchMode} />
