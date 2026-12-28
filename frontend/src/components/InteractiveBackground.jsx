@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { carbonLight, fieldDot, FIELD_RADIUS, LIGHT_REACH } from "../data/pointerField";
+import { carbonLight, fieldDot, gridScrollOffset, FIELD_RADIUS, LIGHT_REACH } from "../data/pointerField";
 
 const CARBON_CARDS = ".profile-card, .skill, .project, .timeline-card, .education-card, .activity-card, .contact-box, .lab-panel";
 const LIGHT_PROPERTIES = ["--carbon-light-x", "--carbon-light-y", "--carbon-light-strength"];
@@ -20,7 +20,8 @@ export default function InteractiveBackground() {
     let frame = 0;
     let width = 0;
     let height = 0;
-    let spacing = 24;
+    const spacing = 32;
+    let scrollY = window.scrollY;
     let radius = FIELD_RADIUS;
 
     function clearCard(card) {
@@ -52,38 +53,76 @@ export default function InteractiveBackground() {
       if (!context) return;
       context.clearRect(0, 0, width, height);
       context.lineCap = "round";
-      const activeDots = [[], [], [], []];
+      context.lineJoin = "round";
+      const offset = gridScrollOffset(reduced.matches ? 0 : scrollY, spacing);
+      const active = pointer.strength > .005;
+      const blue = "rgba(109, 201, 255, .055)";
       // Batch all quiet dots into a single path. Only dots inside the cursor
       // radius need individual direction, length and brightness calculations.
+      // The quiet grid is now a connected mesh instead of isolated dots.
       context.beginPath();
-      for (let y = spacing / 2; y < height; y += spacing) {
-        for (let x = spacing / 2; x < width; x += spacing) {
-          if (pointer.strength > .005 && Math.abs(x - pointer.x) < radius && Math.abs(y - pointer.y) < radius) {
-            const dot = fieldDot(x, y, pointer, radius);
-            if (dot.influence > .015) {
-              activeDots[Math.min(3, Math.floor(dot.influence * 4))].push(dot);
-              continue;
-            }
-          }
-          context.rect(x - .65, y - .65, 1.3, 1.3);
+      function point(x, y) {
+        if (active && Math.abs(x - pointer.x) < radius && Math.abs(y - pointer.y) < radius) {
+          const warped = fieldDot(x, y, pointer, radius);
+          context.lineTo(warped.x, warped.y);
+        } else {
+          context.lineTo(x, y);
         }
       }
-      context.fillStyle = "rgba(98, 150, 181, .28)";
-      context.fill();
 
-      const colors = ["#47799d", "#539bd2", "#68c1f6", "#a0e1ff"];
-      activeDots.forEach((dots, index) => {
-        if (!dots.length) return;
-        context.beginPath();
-        for (const dot of dots) {
+      // Trace each entire line; sample only the portion near the cursor.
+      // Both axes share the same displacement function at every intersection.
+      function trace(fixed, limit, vertical) {
+        const center = vertical ? pointer.y : pointer.x;
+        const across = vertical ? pointer.x : pointer.y;
+        const start = -spacing;
+        const end = limit + spacing;
+        context.moveTo(vertical ? fixed : start, vertical ? start : fixed);
+        if (active && Math.abs(fixed - across) < radius) {
+          const nearStart = Math.max(start, center - radius);
+          const nearEnd = Math.min(end, center + radius);
+          for (let position = nearStart; position < nearEnd; position += 6) {
+            point(vertical ? fixed : position, vertical ? position : fixed);
+          }
+          if (nearEnd > nearStart) point(vertical ? fixed : nearEnd, vertical ? nearEnd : fixed);
+        }
+        context.lineTo(vertical ? fixed : end, vertical ? end : fixed);
+      }
+
+      for (let x = .5; x <= width + spacing; x += spacing) trace(x, height, true);
+      for (let y = .5 - offset; y <= height + spacing; y += spacing) trace(y, width, false);
+
+      // Tint the actual warped lines, rather than painting pins over a second grid.
+      if (active) {
+        const green = context.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, radius);
+        const strength = pointer.strength;
+        green.addColorStop(0, `rgba(64, 185, 124, ${.47 * strength + .055})`);
+        green.addColorStop(.37, `rgba(58, 160, 107, ${.34 * strength + .055})`);
+        green.addColorStop(.72, `rgba(45, 123, 91, ${.13 * strength + .055})`);
+        green.addColorStop(1, blue);
+        context.strokeStyle = green;
+      } else {
+        context.strokeStyle = blue;
+      }
+      context.lineWidth = 1;
+      context.stroke();
+
+      if (!active) return;
+      // Short junction accents are part of the warped mesh, not long floating pins.
+      context.beginPath();
+      for (let y = .5 - offset; y <= height; y += spacing) {
+        for (let x = .5; x <= width; x += spacing) {
+          if (Math.abs(x - pointer.x) >= radius || Math.abs(y - pointer.y) >= radius) continue;
+          const dot = fieldDot(x, y, pointer, radius);
+          if (dot.influence < .23) continue;
           context.moveTo(dot.x - dot.dx, dot.y - dot.dy);
           // Keep the exact center visible even though it has no direction.
           context.lineTo(dot.x + dot.dx + .01, dot.y + dot.dy);
         }
-        context.strokeStyle = colors[index];
-        context.lineWidth = 1.3 + index * .22;
-        context.stroke();
-      });
+      }
+      context.strokeStyle = `rgba(80, 192, 130, ${.45 * pointer.strength})`;
+      context.lineWidth = 1.25;
+      context.stroke();
     }
 
     function resize() {
@@ -91,7 +130,6 @@ export default function InteractiveBackground() {
       height = canvas.clientHeight;
       // A viewport-sized canvas, capped at 1.5x pixel density, stays inexpensive.
       const scale = Math.min(window.devicePixelRatio || 1, 1.5);
-      spacing = Math.max(22, Math.ceil(Math.sqrt(width * height / 4200)));
       radius = Math.min(FIELD_RADIUS, Math.max(110, width * .4));
       if (context) {
         canvas.width = Math.round(width * scale);
@@ -148,7 +186,8 @@ export default function InteractiveBackground() {
     }
 
     function onScroll() {
-      if (pointer.strength > 0 || target.strength > 0) schedule();
+      scrollY = window.scrollY;
+      if (!reduced.matches) schedule();
     }
 
     function onVisibility() {

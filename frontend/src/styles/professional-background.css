@@ -1,0 +1,35 @@
+/* Aerial ocean surface, kept beneath the original professional content.
+   The muted blue gradient is also the non-Canvas fallback. */
+html[data-mode="professional"] {
+  --bg: #c3e2f5;
+  --header-bg: #c3e2f5;
+}
+[data-mode="professional"] body {
+  background: linear-gradient(145deg, #d2eaf8, #b6d9ef 50%, #c9e7fa);
+}
+.professional-ocean-background {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 15% 10%, #d0e9f9, transparent 75%), #bfdef2;
+  image-rendering: auto;
+}
+[data-mode="professional"] main,
+[data-mode="professional"] #footer {
+  position: relative;
+  z-index: 1;
+}
+/* Remove the separate solid hero fill and the old local background patterns.
+   All sections now share the same uninterrupted blue water surface. */
+[data-mode="professional"] #header {
+  background: linear-gradient(135deg, #d7eff92e, transparent 70%);
+}
+[data-mode="professional"] :is(#header, #profile, #learning, #skills, #projects, #education, #contact)::before {
+  background: none;
+}
+[data-mode="professional"] #footer {
+  background: linear-gradient(180deg, #c7e3f4c9, #bcdcec);
+}

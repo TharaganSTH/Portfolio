@@ -15,8 +15,10 @@ export function fieldDot(x, y, pointer, radius = FIELD_RADIUS) {
   // A tiny outward displacement and a radial orientation sell the field effect.
   const nx = distance > 0 ? dx / distance : 0;
   const ny = distance > 0 ? dy / distance : 0;
-  const displacement = influence * 9;
-  const halfLength = .65 + influence * 3.8;
+  // Taper the displacement at the exact center so connected grid lines
+  // remain continuous instead of tearing apart at the cursor.
+  const displacement = influence * 25 * Math.min(1, distance / (radius * .27));
+  const halfLength = .55 + influence * .8;
   return {
     x: x + nx * displacement,
     y: y + ny * displacement,
@@ -24,6 +26,11 @@ export function fieldDot(x, y, pointer, radius = FIELD_RADIUS) {
     dy: ny * halfLength,
     influence,
   };
+}
+
+// The blue grid is anchored to document space, not to the viewport.
+export function gridScrollOffset(scrollY, spacing = 32) {
+  return ((scrollY % spacing) + spacing) % spacing;
 }
 
 export function carbonLight(rect, pointer) {

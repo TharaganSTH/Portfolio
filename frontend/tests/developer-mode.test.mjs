@@ -5,17 +5,46 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { createServer } from "vite";
 import { transitionTiming, DEVELOPER_BOOT_STAGES } from "../src/data/modeTransition.js";
 import projectArchitecture from "../src/data/projectArchitecture.js";
-import { carbonLight, fieldDot, pointerInfluence, FIELD_RADIUS, LIGHT_REACH } from "../src/data/pointerField.js";
+import { carbonLight, fieldDot, gridScrollOffset, pointerInfluence, FIELD_RADIUS, LIGHT_REACH } from "../src/data/pointerField.js";
+import { createWaterField, disturbWater, oceanColor, stepWater, waterReflection } from "../src/data/waterField.js";
 
 test("cursor field is local, directional and returns to its static grid", () => {
   const pointer = { x: 100, y: 100, strength: 1 };
   const near = fieldDot(120, 100, pointer);
   assert.ok(near.x > 120 && near.dx > 0 && near.dy === 0);
+  assert.ok(Math.hypot(near.dx, near.dy) * 2 <= 2.7);
+  const center = fieldDot(100, 100, pointer);
+  assert.equal(center.x, 100);
+  assert.ok(Math.abs(fieldDot(100.01, 100, pointer).x - center.x) < .03);
   assert.ok(near.influence > fieldDot(190, 100, pointer).influence);
   assert.equal(fieldDot(100 + FIELD_RADIUS, 100, pointer).influence, 0);
   assert.equal(fieldDot(120, 100, { ...pointer, strength: 0 }).influence, 0);
   assert.equal(pointerInfluence(0), 1);
   assert.equal(pointerInfluence(FIELD_RADIUS), 0);
+});
+
+test("grid phase follows document scroll and wraps without a seam", () => {
+  assert.equal(gridScrollOffset(0), 0);
+  assert.equal(gridScrollOffset(21), 21);
+  assert.equal(gridScrollOffset(53), 21);
+  assert.equal(gridScrollOffset(-1), 31);
+});
+
+test("a disturbance produces a spreading, damped water wake", () => {
+  const field = createWaterField(64, 48);
+  const at = (x, y) => y * field.width + x;
+  disturbWater(field, 32, 24, 1, 2.5);
+  assert.equal(field.current[at(38, 24)], 0);
+  assert.ok(field.current[at(32, 24)] > 0);
+  for (let i = 0; i < 16; i++) stepWater(field);
+  assert.ok(Math.abs(field.current[at(38, 24)]) > .0001);
+  assert.ok(field.current.every(Number.isFinite));
+  const peak = Math.max(...field.current.map(Math.abs));
+  for (let i = 0; i < 160; i++) stepWater(field);
+  assert.ok(Math.max(...field.current.map(Math.abs)) < peak);
+  const color = oceanColor(100, 200);
+  assert.ok(color[0] < color[1] && color[1] < color[2]);
+  assert.ok(Math.abs(waterReflection(field, at(32, 24))) <= 24);
 });
 
 test("carbon glare shares the viewport cursor and fades across card gaps", () => {
@@ -64,6 +93,13 @@ test("developer-only views render without changing professional content", async 
     assert.ok(markup.includes('class="developer-interactive-background"'));
     assert.ok(markup.includes('aria-hidden="true"'));
     assert.ok(markup.includes("<canvas"));
+  });
+
+  await t.test("professional ocean is a separate decorative canvas", async () => {
+    const markup = await render("OceanBackground");
+    assert.ok(markup.includes('class="professional-ocean-background"'));
+    assert.ok(markup.includes('aria-hidden="true"'));
+    assert.ok(!markup.includes("developer-interactive-background"));
   });
 
   await t.test("project reports", async () => {
