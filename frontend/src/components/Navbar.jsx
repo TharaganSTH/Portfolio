@@ -81,7 +81,7 @@ const links = [
   { id: "contact", label: "Contact", dev: "/contact" },
 ];
 
-export default function Navbar({ activeSection, mode, onSwitch, onRallyOpen }) {
+export default function Navbar({ activeSection, mode, onRallyOpen }) {
   const developer = mode === "developer";
   return (
     <nav id="navbar" aria-label="Portfolio navigation">
@@ -91,7 +91,6 @@ export default function Navbar({ activeSection, mode, onSwitch, onRallyOpen }) {
             <img src={professionalLogo} alt="S.T.H" />
           </a>
         )}
-        {developer && <button className="mode-return" type="button" onClick={() => onSwitch("professional")}>← Professional mode</button>}
       </div>
 
       <ul>

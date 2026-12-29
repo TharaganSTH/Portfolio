@@ -625,7 +625,7 @@ function App() {
         </div>
       )}
       <div className="portfolio-content" inert={Boolean(transition) || loading}>
-        <Navbar activeSection={activeSection} mode={mode} onSwitch={changeMode} onRallyOpen={openRally} />
+        <Navbar activeSection={activeSection} mode={mode} onRallyOpen={openRally} />
         {developer ? <InteractiveBackground /> : <OceanBackground />}
         <main>
           {developer && <CircuitBackplane />}

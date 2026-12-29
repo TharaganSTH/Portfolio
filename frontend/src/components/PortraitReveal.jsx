@@ -56,6 +56,15 @@ export default function PortraitReveal({ mode, ready, onSwitch }) {
           <span className="portrait-slice slice-b"><img src={developerImage} alt="" draggable="false" /></span>
           <span className="portrait-scan" />
         </span>
+        {developer && (
+          <span className="portrait-return-action">
+            <span className="portrait-return-icon" aria-hidden="true">↵</span>
+            <span className="portrait-return-copy">
+              <strong>Return to Professional Mode</strong>
+              <span id="portrait-hint">Click or tap the portrait</span>
+            </span>
+          </span>
+        )}
         <span className="hold-overlay" aria-hidden="true">
           <span className="hold-status">{holdMessage(progress)}</span>
           <span className="hold-track"><span className="hold-fill" /></span>
@@ -63,9 +72,9 @@ export default function PortraitReveal({ mode, ready, onSwitch }) {
         </span>
       </button>
       {developer && <PortraitHUD portrait={portrait} />}
-      <p id="portrait-hint" className="portrait-hint">
-        {developer ? "Engineering profile · Return to professional" : "Press & hold to reveal"}
-      </p>
+      {!developer && (
+        <p id="portrait-hint" className="portrait-hint">Press &amp; hold to reveal</p>
+      )}
     </div>
   );
 }

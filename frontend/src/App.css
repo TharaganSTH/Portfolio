@@ -1714,3 +1714,10 @@ section {
     flex-wrap: wrap;
   }
 }
+
+/* Shared prose scale for both modes: keep the compact labels, headings,
+   project tags and specialised engineering readouts at their own sizes. */
+:where(.profile-card, .project, .timeline-card, .education-card, .activity-card, .contact-box) p,
+.timeline-card li {
+  font-size: calc(1rem - 1px);
+}

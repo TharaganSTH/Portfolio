@@ -1,8 +1,10 @@
 import { useEffect, useRef } from "react";
 import { createWaterField, disturbWater, oceanColor, stepWater, waterReflection } from "../data/waterField";
 import { listenForTouchTaps } from "../data/touchTap";
+import { pointerSamples, samplePointerPath } from "../data/pointerField";
 
 const FRAME_INTERVAL = 1000 / 30;
+const DESKTOP_FRAME_INTERVAL = 1000 / 60;
 const WAKE_STEPS = 150;
 const TOUCH_RIPPLE_STEPS = 90;
 
@@ -26,6 +28,7 @@ export default function OceanBackground() {
     let remaining = 0;
     let frame = 0;
     let lastFrame = 0;
+    let desktopWake = false;
 
     function refreshBase() {
       const { width, height } = field;
@@ -71,19 +74,22 @@ export default function OceanBackground() {
     function render(time) {
       frame = 0;
       if (document.hidden) return;
-      if (remaining && time - lastFrame < FRAME_INTERVAL - 1) {
+      const interval = desktopWake ? DESKTOP_FRAME_INTERVAL : FRAME_INTERVAL;
+      if (remaining && time - lastFrame < interval - 1) {
         schedule();
         return;
       }
       lastFrame = time;
+      // Desktop renders each half-step at ~60fps for a more responsive wake;
+      // touch keeps the cheaper 30fps rendering and the same simulation speed.
+      const steps = desktopWake ? 1 : 2;
       if (remaining) {
         // Two stable simulation steps at ~30 rendered frames per second.
-        stepWater(field);
-        stepWater(field);
+        for (let i = 0; i < steps; i++) stepWater(field);
       }
       draw();
       if (remaining) {
-        remaining = Math.max(0, remaining - 2);
+        remaining = Math.max(0, remaining - steps);
         if (!remaining) {
           field.current.fill(0);
           field.previous.fill(0);
@@ -111,28 +117,38 @@ export default function OceanBackground() {
 
     function move(event) {
       if (reduced.matches || event.pointerType === "touch" || !field) return;
-      const point = { x: event.clientX, y: event.clientY };
-      const from = previousPoint ?? point;
-      const distance = Math.hypot(point.x - from.x, point.y - from.y);
-      if (previousPoint && distance < 9) return;
-      // Deposit impulses along the travelled path instead of making a single
-      // ring follow the mouse. The departing cursor leaves a rippling wake.
-      const count = Math.max(1, Math.min(22, Math.ceil(distance / 12)));
-      for (let i = 1; i <= count; i++) {
-        const t = i / count;
-        const x = (from.x + (point.x - from.x) * t) * field.width / cssWidth;
-        const y = (from.y + (point.y - from.y) * t) * field.height / cssHeight;
-        disturbWater(field, x, y, previousPoint ? .72 : .35, 2.5);
+      desktopWake = true;
+      let deposited = false;
+      for (const sample of pointerSamples(event)) {
+        const point = { x: sample.clientX, y: sample.clientY };
+        const from = previousPoint ?? point;
+        const distance = Math.hypot(point.x - from.x, point.y - from.y);
+        if (previousPoint && distance < 4) continue;
+        // Deposit impulses along the travelled path instead of making a single
+        // ring follow the mouse. The departing cursor leaves a rippling wake.
+        const positions = samplePointerPath(from, point);
+        // More closely spaced samples keep the wake connected without
+        // increasing its overall brightness on rapid movements.
+        const impulse = previousPoint ? .72 * Math.min(1, distance / (positions.length * 12)) : .35;
+        for (const position of positions) {
+          const x = position.x * field.width / cssWidth;
+          const y = position.y * field.height / cssHeight;
+          disturbWater(field, x, y, impulse, 2.5);
+        }
+        previousPoint = point;
+        deposited = true;
       }
-      previousPoint = point;
-      remaining = WAKE_STEPS;
-      schedule();
+      if (deposited) {
+        remaining = WAKE_STEPS;
+        schedule();
+      }
     }
 
     function tap({ x, y }) {
       if (!field) return;
       // One circular disturbance, not a continuous finger trail while the
       // visitor is scrolling. The original damped wave solver does the rest.
+      desktopWake = false;
       previousPoint = null;
       disturbWater(field, x * field.width / cssWidth, y * field.height / cssHeight, 1.2, 3);
       remaining = Math.max(remaining, TOUCH_RIPPLE_STEPS);

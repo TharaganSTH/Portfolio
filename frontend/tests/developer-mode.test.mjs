@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { createServer } from "vite";
 import { transitionTiming, DEVELOPER_BOOT_STAGES } from "../src/data/modeTransition.js";
 import projectArchitecture from "../src/data/projectArchitecture.js";
-import { carbonLight, fieldDot, gridScrollOffset, pointerInfluence, FIELD_RADIUS, LIGHT_REACH } from "../src/data/pointerField.js";
+import { advancePointerFrame, carbonLight, fieldDot, gridScrollOffset, pointerInfluence, pointerSamples, samplePointerPath, FIELD_RADIUS, LIGHT_REACH } from "../src/data/pointerField.js";
 import { createWaterField, disturbWater, oceanColor, stepWater, waterReflection } from "../src/data/waterField.js";
 import { createTouchTapTracker, TAP_MAX_DISTANCE, TAP_MAX_DURATION } from "../src/data/touchTap.js";
 
@@ -110,6 +110,32 @@ test("early starts never record a time, valid results update only the faster per
   for (const invalid of [null, undefined, "", 0, -5, "NaN", Infinity, 182.5]) assert.equal(validRallyBest(invalid), null);
 });
 
+test("fast pointer changes update the grid and carbon position on the same frame", () => {
+  const pointer = { x: 10, y: 20, strength: .5 };
+  const target = { x: 1400, y: 850, strength: 1 };
+  const next = advancePointerFrame(pointer, target);
+  assert.deepEqual([next.x, next.y], [target.x, target.y]);
+  assert.ok(next.strength > .5 && next.strength < 1);
+  const faded = advancePointerFrame({ ...next, strength: .002 }, { ...target, strength: 0 });
+  assert.equal(faded.strength, 0);
+});
+
+test("fast mouse movement preserves a connected water wake and latest sample", () => {
+  const from = { x: 20, y: 40 };
+  const to = { x: 620, y: 340 };
+  const samples = samplePointerPath(from, to);
+  assert.deepEqual(samples.at(-1), to);
+  let previous = from;
+  for (const point of samples) {
+    assert.ok(Math.hypot(point.x - previous.x, point.y - previous.y) <= 8.00001);
+    previous = point;
+  }
+  assert.equal(samplePointerPath(from, { x: 3000, y: 4000 }).length, 128);
+  const event = { clientX: 71, clientY: 81, getCoalescedEvents: () => [{ clientX: 30, clientY: 40 }, { clientX: 50, clientY: 60 }] };
+  assert.deepEqual(pointerSamples(event).map((sample) => sample.clientX), [30, 50, 71]);
+  assert.deepEqual(pointerSamples({ clientX: 5, clientY: 6 }), [{ clientX: 5, clientY: 6 }]);
+});
+
 test("cursor field is local, directional and returns to its static grid", () => {
   const pointer = { x: 100, y: 100, strength: 1 };
   const near = fieldDot(120, 100, pointer);
@@ -209,6 +235,7 @@ test("developer-only views render without changing professional content", async 
     const developerNav = await render("Navbar", { mode: "developer", activeSection: "header", onSwitch: handler, onRallyOpen: handler });
     const professionalNav = await render("Navbar", { mode: "professional", activeSection: "header", onSwitch: handler, onRallyOpen: handler });
     assert.ok(developerNav.includes("rally-logo") && developerNav.includes("Hold Space"));
+    assert.ok(!developerNav.includes('class="mode-return"') && !developerNav.includes("Professional mode"));
     assert.ok(professionalNav.includes('aria-label="Home"') && !professionalNav.includes("rally-logo"));
     const developerProgress = await render("ScrollProgress", { mode: "developer", onRallyOpen: handler });
     const professionalProgress = await render("ScrollProgress", { mode: "professional", onRallyOpen: handler });
@@ -274,7 +301,10 @@ test("developer-only views render without changing professional content", async 
     const developer = await render("PortraitReveal", { ...props, mode: "developer" });
     const professional = await render("PortraitReveal", { ...props, mode: "professional" });
     assert.ok(developer.includes("portrait-hud") && developer.includes("PROFILE FRAME"));
-    assert.ok(!professional.includes("portrait-hud"));
+    assert.ok(developer.includes('class="portrait-return-action"') && developer.includes("Click or tap the portrait"));
+    assert.equal((developer.match(/id="portrait-hint"/g) || []).length, 1);
+    assert.ok(!professional.includes("portrait-hud") && !professional.includes("portrait-return-action"));
+    assert.ok(professional.includes("Press &amp; hold to reveal"));
   });
 
   await t.test("all developer boot stages and the original professional return", async () => {

@@ -44,3 +44,35 @@ export function carbonLight(rect, pointer) {
   );
   return { x, y, strength: pointerInfluence(distance, LIGHT_REACH) * pointer.strength };
 }
+
+// Keep the geometry anchored to the most recent pointer event. Ease only the
+// illumination strength so fast movements do not leave a cursor-position lag.
+export function advancePointerFrame(pointer, target) {
+  const difference = target.strength - pointer.strength;
+  return {
+    x: target.x,
+    y: target.y,
+    strength: pointer.strength + (Math.abs(difference) < .005 ? difference : difference * .27),
+  };
+}
+
+// Use coalesced samples when available to retain the real high-speed path on
+// high-polling mice. Always include the latest event, even if none coalesce.
+export function pointerSamples(event) {
+  const samples = event.getCoalescedEvents?.() ?? [];
+  return [...samples.slice(-16), event];
+}
+
+// Interpolate across gaps so a quick diagonal move still leaves a connected
+// wake, while limiting the work required for a very large pointer jump.
+export function samplePointerPath(from, to, spacing = 8, limit = 128) {
+  const distance = Math.hypot(to.x - from.x, to.y - from.y);
+  const count = Math.max(1, Math.min(limit, Math.ceil(distance / spacing)));
+  return Array.from({ length: count }, (_, index) => {
+    const fraction = (index + 1) / count;
+    return index + 1 === count ? { x: to.x, y: to.y } : {
+      x: from.x + (to.x - from.x) * fraction,
+      y: from.y + (to.y - from.y) * fraction,
+    };
+  });
+}

@@ -89,16 +89,6 @@ html[data-mode="developer"] {
 [data-mode="developer"] .nav-link a { font: 500 11px/1.4 var(--tech-mono); letter-spacing: 0; text-transform: none; }
 [data-mode="developer"] .nav-link.active a { color: var(--signal-green); }
 [data-mode="developer"] .nav-link.active a::after { background: var(--signal-green); }
-.mode-return {
-  min-height: 36px;
-  padding: 6px 10px;
-  border: 1px solid #4d7189;
-  background: #102638;
-  color: #ccefff;
-  font: 600 11px/1.4 var(--tech-mono);
-  cursor: pointer;
-}
-.mode-return:hover { background: #12382d; border-color: var(--signal-green); color: #c9f3df; }
 /* Developer Mode replaces the professional page bar with a true instrument dial.
    Its floating controls are styled in scroll-progress.css. */
 
@@ -164,6 +154,7 @@ html[data-mode="developer"] {
   color: #c9efff;
 }
 [data-mode="developer"] #intro-text { padding-left: 0; }
+[data-mode="developer"] #intro-text p { font-size: 14px; }
 [data-mode="developer"] .developer-intro .terminal-command {
   color: var(--signal-green);
   font-family: var(--tech-mono);
@@ -197,6 +188,45 @@ html[data-mode="developer"] {
 [data-mode="developer"] .bracket:nth-of-type(2),
 [data-mode="developer"] .bracket:nth-of-type(3) { border-color: var(--signal-green); }
 [data-mode="developer"] .portrait-hint { font: 500 10px/1.5 var(--tech-mono); color: #a8c7db; }
+/* The whole portrait remains one accessible button. Its integrated return
+   affordance sits above the engineering HUD's lower readout, not in the navbar. */
+.portrait-return-action {
+  position: absolute;
+  inset-inline: 13px;
+  bottom: 52px;
+  z-index: 5;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border: 1px solid #57b985;
+  border-left-width: 3px;
+  background: linear-gradient(115deg, #0c2b23f2, #0b1822f2 70%);
+  color: #d5fae6;
+  text-align: left;
+  pointer-events: none;
+  box-shadow: 0 3px 15px #0006;
+  transition: background .25s ease, border-color .25s ease, box-shadow .25s ease;
+}
+.portrait-return-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border: 1px solid #479673;
+  color: #a6efc9;
+  font: 600 22px/1 var(--tech-mono);
+}
+.portrait-return-copy { min-width: 0; display: grid; gap: 3px; }
+.portrait-return-copy strong { color: #d5fae6; font: 700 13px/1.2 var(--tech-mono); }
+.portrait-return-copy > span { color: #a6c8be; font: 500 11px/1.2 var(--tech-mono); }
+.portrait-trigger:is(:hover, :focus-visible) .portrait-return-action {
+  border-color: #9be4b8;
+  background: linear-gradient(115deg, #19452ff5, #0e2130f5 70%);
+  box-shadow: 0 0 18px #48bc8744;
+}
 
 [data-mode="developer"] :is(.profile-card, .skill, .project, .timeline-card, .education-card, .activity-card, .contact-box, .lab-panel) {
   position: relative;
@@ -379,9 +409,9 @@ html[data-mode="developer"] {
 .lab-flow b { color: var(--signal-green); }
 .lab-protocols { display: flex; flex-wrap: wrap; gap: 6px; }
 @media (max-width: 1100px) {
-  [data-mode="developer"] #navbar { height: auto; flex-direction: column; gap: 8px; padding: 10px 16px; }
-  [data-mode="developer"] #navbar ul { width: 100%; justify-content: center; padding: 0 0 6px; }
-  [data-mode="developer"] #header { padding-top: max(145px, calc(var(--nav-height, 100px) + 35px)); }
+  [data-mode="developer"] #navbar { height: auto; flex-direction: row; gap: 12px; padding: 8px 16px; }
+  [data-mode="developer"] #navbar ul { flex: 1 1 auto; width: auto; justify-content: flex-end; padding: 0; }
+  [data-mode="developer"] #header { padding-top: max(115px, calc(var(--nav-height, 80px) + 35px)); }
   #center { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 44px; padding-inline: 0; }
   #intro-text { padding-left: 0; min-width: 0; }
   .intro-name { font-size: clamp(40px, 5vw, 64px); overflow-wrap: anywhere; }
@@ -396,7 +426,7 @@ html[data-mode="developer"] {
   .nav-link { flex-shrink: 0; }
   .lab-grid, .lab-grid--with-rev { grid-template-columns: minmax(0, 1fr); }
   .rev-demo { justify-self: center; }
-  [data-mode="developer"] #header { padding-top: max(145px, calc(var(--nav-height, 100px) + 35px)); }
+  [data-mode="developer"] #header { padding-top: max(115px, calc(var(--nav-height, 80px) + 35px)); }
   [data-mode="developer"] .section { padding-block: 56px; }
   [data-mode="developer"] .intro-name { font-size: clamp(26px, 6.5vw, 45px); }
   [data-mode="developer"] .project-architecture li { width: 100%; }
@@ -405,7 +435,6 @@ html[data-mode="developer"] {
 @media (max-width: 380px) {
   [data-mode="developer"] #navbar { padding-inline: 12px; }
   [data-mode="developer"] .nav-brand { gap: 8px; }
-  .mode-return { padding-inline: 7px; }
   [data-mode="developer"] #navbar ul { gap: 9px 13px; }
 }
 @media (prefers-reduced-motion: reduce) {

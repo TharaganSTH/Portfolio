@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { carbonLight, fieldDot, gridScrollOffset, FIELD_RADIUS, LIGHT_REACH } from "../data/pointerField";
+import { advancePointerFrame, carbonLight, fieldDot, gridScrollOffset, FIELD_RADIUS, LIGHT_REACH } from "../data/pointerField";
 import { listenForTouchTaps } from "../data/touchTap";
 
 const CARBON_CARDS = ".profile-card, .skill, .project, .timeline-card, .education-card, .activity-card, .contact-box, .lab-panel";
@@ -149,13 +149,12 @@ export default function InteractiveBackground() {
       frame = 0;
       if (document.hidden) return;
       // Ease into the target, and stop requesting frames once it settles.
-      for (const key of ["x", "y", "strength"]) {
-        const difference = target[key] - pointer[key];
-        pointer[key] += Math.abs(difference) < (key === "strength" ? .005 : .25) ? difference : difference * .27;
-      }
+      // Only light strength eases; both grid and carbon coordinates follow
+      // the exact latest position on the next display frame.
+      Object.assign(pointer, advancePointerFrame(pointer, target));
       draw();
       updateLighting();
-      if (pointer.x !== target.x || pointer.y !== target.y || pointer.strength !== target.strength) schedule();
+      if (pointer.strength !== target.strength) schedule();
     }
 
     function schedule() {
