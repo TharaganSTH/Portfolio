@@ -81,3 +81,7 @@ repository links or proprietary implementation details.
 - [Developer workspace](docs/developer-mode.md)
 - [Image optimization and replacing portraits](docs/asset-optimization.md)
 - [Pre-Three.js release checks and performance baseline](docs/pre-three-release.md)
+
+### Three.js experiment (Mod)
+
+See [Three.js phase 1 — carbon material](docs/three-carbon.md) for the shader, fallback and comparison/test instructions.

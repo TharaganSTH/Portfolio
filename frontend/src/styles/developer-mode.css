@@ -477,3 +477,29 @@ html[data-mode="developer"] {
   .developer-intro .terminal-command { margin-top: 0; }
 }
 
+
+
+/* Three.js material layer. It paints only visible card interiors, above the
+   grid but beneath section content, including text and card outlines. */
+.developer-carbon-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+[data-mode="developer"] main[data-carbon-webgl="true"] > section {
+  position: relative;
+  z-index: 1;
+}
+[data-mode="developer"] main[data-carbon-webgl="true"] #lab > * {
+  position: relative;
+  z-index: 1;
+}
+[data-mode="developer"] [data-carbon-rendered="true"] {
+  background: transparent !important;
+}
+[data-mode="developer"] [data-carbon-rendered="true"]::after {
+  display: none !important;
+}

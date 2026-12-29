@@ -6,8 +6,8 @@ const CARBON_CARDS = ".profile-card, .skill, .project, .timeline-card, .educatio
 const LIGHT_PROPERTIES = ["--carbon-light-x", "--carbon-light-y", "--carbon-light-strength"];
 const TOUCH_PULSE_MS = 380;
 
-// One fixed, decorative canvas and one shared pointer. Neither effect requires
-// changing React state on every mouse event or installing a 3D library.
+// One fixed grid canvas, one shared pointer and an optional Three.js material.
+// No React state is updated during pointer motion.
 export default function InteractiveBackground() {
   const canvasRef = useRef(null);
 
@@ -27,6 +27,70 @@ export default function InteractiveBackground() {
     const spacing = 32;
     let scrollY = window.scrollY;
     let radius = FIELD_RADIUS;
+    // The original Canvas/CSS path stays active on touch, reduced-motion,
+    // unsupported WebGL, and if an optional GPU renderer cannot initialize.
+    const eligible = window.matchMedia("(min-width: 901px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+    const carbonMode = new URLSearchParams(window.location.search).get("carbon");
+    const cssOnly = carbonMode === "css";
+    let gpu = null;
+    let gpuFailed = false;
+    let disposed = false;
+    let loadingGPU = false;
+    let animateUntil = 0;
+
+    function stopGPU() {
+      layoutObserver?.disconnect();
+      gpu?.dispose();
+      gpu = null;
+    }
+
+    function fallbackGPU() {
+      gpuFailed = true;
+      stopGPU();
+      schedule();
+    }
+
+    async function configureGPU() {
+      if (!eligible.matches || cssOnly) {
+        stopGPU();
+        schedule();
+        return;
+      }
+      if (gpu || loadingGPU || gpuFailed || disposed || !window.WebGL2RenderingContext) return;
+      loadingGPU = true;
+      try {
+        // Deliberately split the heavy Three.js engine out of the initial
+        // professional bundle; it is fetched only on an eligible developer view.
+        const { createCarbonRenderer } = await import("../three/carbonRenderer");
+        if (!disposed && eligible.matches) {
+          gpu = createCarbonRenderer(portfolio, cards, fallbackGPU, { allowSoftware: carbonMode === "webgl" });
+          layoutObserver?.observe(portfolio.querySelector("main"));
+          cards.forEach(card => layoutObserver?.observe(card));
+          schedule();
+        }
+      } catch {
+        fallbackGPU();
+      } finally {
+        loadingGPU = false;
+      }
+    }
+
+    function trackTransition(event) {
+      if (!gpu || !cards.includes(event.target)) return;
+      if (event.propertyName !== "transform" && event.propertyName !== "opacity") return;
+      // Keep the shared material in register while reveal/hover transforms run.
+      animateUntil = performance.now() + 650;
+      schedule();
+    }
+
+    function finishTransition(event) {
+      if (gpu && cards.includes(event.target) &&
+        (event.propertyName === "transform" || event.propertyName === "opacity")) schedule();
+    }
+
+    const layoutObserver = "ResizeObserver" in window ? new ResizeObserver(() => {
+      if (gpu) schedule();
+    }) : null;
 
     function clearCard(card) {
       LIGHT_PROPERTIES.forEach((property) => card.style.removeProperty(property));
@@ -36,10 +100,14 @@ export default function InteractiveBackground() {
     function updateLighting() {
       // Read each rectangle before writing styles, avoiding repeated layout
       // recalculations. Cards farther than the light's reach are not repainted.
-      const visible = pointer.strength > .005 ? cards.map((card) => [card, card.getBoundingClientRect()]) : [];
+      const visible = gpu || pointer.strength > .005 ? cards.map((card) => [card, card.getBoundingClientRect()]) : [];
+      if (gpu) {
+        try { gpu.render(visible, pointer, width, height); }
+        catch { fallbackGPU(); }
+      }
       const next = new Set();
       for (const [card, rect] of visible) {
-        if (rect.bottom < -LIGHT_REACH || rect.top > height + LIGHT_REACH) continue;
+        if (card.dataset.carbonRendered || rect.bottom < -LIGHT_REACH || rect.top > height + LIGHT_REACH) continue;
         const light = carbonLight(rect, pointer);
         if (light.strength < .005) continue;
         next.add(card);
@@ -154,7 +222,7 @@ export default function InteractiveBackground() {
       Object.assign(pointer, advancePointerFrame(pointer, target));
       draw();
       updateLighting();
-      if (pointer.strength !== target.strength) schedule();
+      if (pointer.strength !== target.strength || (gpu && performance.now() < animateUntil)) schedule();
     }
 
     function schedule() {
@@ -222,9 +290,15 @@ export default function InteractiveBackground() {
 
     function onVisibility() {
       if (document.hidden) reset();
+      else schedule();
     }
 
     resize();
+    configureGPU();
+    eligible.addEventListener("change", configureGPU);
+    portfolio.addEventListener("transitionrun", trackTransition);
+    portfolio.addEventListener("transitionend", finishTransition);
+    portfolio.addEventListener("transitioncancel", finishTransition);
     const stopTouchTaps = listenForTouchTaps({
       within: portfolio,
       shouldAnimate: () => !reduced.matches && !document.hidden,
@@ -240,6 +314,13 @@ export default function InteractiveBackground() {
     reduced.addEventListener("change", reset);
 
     return () => {
+      disposed = true;
+      eligible.removeEventListener("change", configureGPU);
+      portfolio.removeEventListener("transitionrun", trackTransition);
+      portfolio.removeEventListener("transitionend", finishTransition);
+      portfolio.removeEventListener("transitioncancel", finishTransition);
+      layoutObserver?.disconnect();
+      stopGPU();
       stopTouchTaps();
       clearPulse();
       cancelAnimationFrame(frame);

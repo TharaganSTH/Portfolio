@@ -38,13 +38,17 @@ async function modeReady(page, mode) {
   await page.waitForFunction(m => document.documentElement.dataset.mode === m &&
     !document.querySelector(".mode-veil, #opening-loader"), mode);
 }
-async function open(page) {
+async function open(page, search = "") {
   // Deterministic local baseline: external fonts/network are not part of this
   // test. The browser uses the CSS font fallbacks.
   await page.route("**/*", route => route.request().url().startsWith(origin) ? route.continue() : route.abort());
   page.on("pageerror", e => errors.push(e.message));
-  await page.goto(origin, { waitUntil: "load" });
+  await page.goto(origin + search, { waitUntil: "load" });
   await modeReady(page, "professional");
+  assert.equal(await threeLoaded(page), false, "No Three.js in professional mode");
+}
+async function threeLoaded(page) {
+  return page.evaluate(() => performance.getEntriesByType("resource").some(r => /carbonRenderer-.*\.js/.test(r.name)));
 }
 async function activatePortrait(page, mode) {
   await page.locator(".portrait-trigger").focus();
@@ -120,6 +124,7 @@ try {
     await page.locator('#navbar a[href="#header"]').last().click();
     await activatePortrait(page,"developer");
     await audit(page,"developer",viewport.width);
+    assert.equal(await threeLoaded(page), false, "No Three.js for reduced motion");
     if(viewport.width===390 || viewport.width===1440) {
       for(let i=0;i<3;i++) await page.locator(".speedometer-dial").click();
       await page.locator("#rally-challenge[open]").waitFor();
@@ -151,6 +156,39 @@ try {
     }else await activatePortrait(page,"developer");
     if(mobile) await page.touchscreen.tap(8,Math.floor(viewport.height*.7));
     metrics.push({width:viewport.width,mode:"developer",...await sampleFrames(page,mobile)});
+    if(mobile) assert.equal(await threeLoaded(page), false, "No Three.js for mobile");
+    await page.close();
+  }
+  // Optional shader smoke test. Force WebGL on a software-rendered desktop
+  // to exercise the material itself, not to benchmark a physical GPU.
+  if (process.env.CARBON_GPU_TEST === "1") {
+    const page = await browser.newPage({viewport:sizes[4]});
+    await open(page, "?carbon=webgl");
+    await activatePortrait(page, "developer");
+    await page.locator('#navbar a[href="#skills"]').click();
+    await page.waitForFunction(() => document.querySelector(".skill[data-carbon-rendered]"), null, {timeout: 45000});
+    assert.equal(await threeLoaded(page), true);
+    const card = page.locator(".skill[data-carbon-rendered]").first();
+    await card.hover();
+    const state = await card.evaluate(el => {
+      const canvas = document.querySelector(".developer-carbon-canvas");
+      const gl = canvas.getContext("webgl2");
+      return {
+        error: gl.getError(), ignoredByAT: canvas.getAttribute("aria-hidden") === "true",
+        transparentCard: getComputedStyle(el).backgroundColor === "rgba(0, 0, 0, 0)",
+        aboveCanvas: Number(getComputedStyle(el.closest("section")).zIndex) > Number(getComputedStyle(canvas).zIndex),
+        heading: el.querySelector("h3").textContent,
+        pixels: canvas.width * canvas.height,
+      };
+    });
+    assert.equal(state.error, 0);
+    assert.ok(state.ignoredByAT && state.transparentCard && state.aboveCanvas && state.heading);
+    assert.ok(state.pixels <= 2_000_000);
+    await page.evaluate(() => document.querySelector(".developer-carbon-canvas").getContext("webgl2").getExtension("WEBGL_lose_context").loseContext());
+    await page.waitForFunction(() => !document.querySelector(".developer-carbon-canvas, [data-carbon-rendered]"));
+    await activatePortrait(page, "professional");
+    assert.equal(await page.locator(".developer-carbon-canvas").count(), 0);
+    console.log("GPU smoke: shader compiled, DOM above material, context loss restored CSS, mode exit cleaned up.");
     await page.close();
   }
   console.log(JSON.stringify({browser:browser.version(),results,metrics,errors},null,2));
