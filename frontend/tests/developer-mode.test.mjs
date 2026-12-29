@@ -10,6 +10,20 @@ import { advancePointerFrame, carbonLight, fieldDot, gridScrollOffset, pointerIn
 import { createWaterField, disturbWater, oceanColor, stepWater, waterReflection } from "../src/data/waterField.js";
 import { createTouchTapTracker, TAP_MAX_DISTANCE, TAP_MAX_DURATION } from "../src/data/touchTap.js";
 
+test("responsive image variants meet the portfolio asset budget", () => {
+  const asset = (name) => readFileSync(new URL("../src/assets/optimized/" + name, import.meta.url));
+  let total = 0;
+  for (const name of ["portrait-professional-480.webp", "portrait-professional-960.webp",
+    "portrait-developer-480.webp", "portrait-developer-960.webp", "logo-professional.webp", "logo-developer.webp"]) {
+    const bytes = asset(name);
+    assert.equal(bytes.toString("ascii", 0, 4), "RIFF", name);
+    assert.equal(bytes.toString("ascii", 8, 12), "WEBP", name);
+    assert.ok(bytes.length < 150_000, name);
+    total += bytes.length;
+  }
+  assert.ok(total < 350_000, "all six WebP variants together must stay under 350 kB");
+});
+
 test("mobile background only responds to intentional single-finger taps", () => {
   const tracker = createTouchTapTracker();
   const event = (overrides = {}) => ({
@@ -237,6 +251,8 @@ test("developer-only views render without changing professional content", async 
     assert.ok(developerNav.includes("rally-logo") && developerNav.includes("Hold Space"));
     assert.ok(!developerNav.includes('class="mode-return"') && !developerNav.includes("Professional mode"));
     assert.ok(professionalNav.includes('aria-label="Home"') && !professionalNav.includes("rally-logo"));
+    assert.ok(professionalNav.includes("logo-professional.webp") && !professionalNav.includes("logo-developer.webp"));
+    assert.ok(developerNav.includes("logo-developer.webp") && !developerNav.includes("logo-professional.webp"));
     const developerProgress = await render("ScrollProgress", { mode: "developer", onRallyOpen: handler });
     const professionalProgress = await render("ScrollProgress", { mode: "professional", onRallyOpen: handler });
     assert.ok(developerProgress.includes('aria-haspopup="dialog"') && developerProgress.includes("Activate three times"));
@@ -301,10 +317,17 @@ test("developer-only views render without changing professional content", async 
     const developer = await render("PortraitReveal", { ...props, mode: "developer" });
     const professional = await render("PortraitReveal", { ...props, mode: "professional" });
     assert.ok(developer.includes("portrait-hud") && developer.includes("PROFILE FRAME"));
-    assert.ok(developer.includes('class="portrait-return-action"') && developer.includes("Click or tap the portrait"));
+    assert.ok(developer.includes('class="portrait-return-action"') && developer.includes("Return to Professional"));
+    assert.ok(!developer.includes("portrait-return-copy") && !developer.includes("Click or tap the portrait"));
     assert.equal((developer.match(/id="portrait-hint"/g) || []).length, 1);
     assert.ok(!professional.includes("portrait-hud") && !professional.includes("portrait-return-action"));
     assert.ok(professional.includes("Press &amp; hold to reveal"));
+    // Initial professional markup must not trigger requests for developer photos.
+    assert.ok(!professional.includes("portrait-developer-480.webp") && !professional.includes("portrait-developer-960.webp"));
+    assert.ok(developer.includes("portrait-developer-480.webp") && developer.includes("portrait-developer-960.webp"));
+    assert.ok(professional.includes("portrait-professional-480.webp") && professional.includes("portrait-professional-960.webp"));
+    assert.ok(professional.includes('sizes="(max-width: 900px) 260px, 320px"'));
+    assert.ok(professional.includes('fetchPriority="high"') || professional.includes('fetchpriority="high"'));
   });
 
   await t.test("all developer boot stages and the original professional return", async () => {

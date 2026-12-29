@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
-import developerLogo from "../assets/STH_rally_turbo_final.png";
+import developerLogo from "../assets/optimized/logo-developer.webp";
 import { RALLY_IGNITION_STAGES, RALLY_LIGHT_COUNT } from "../data/rallyChallenge";
 import useRallyChallenge from "../hooks/useRallyChallenge";
 

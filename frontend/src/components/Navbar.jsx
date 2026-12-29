@@ -66,8 +66,8 @@
 // export default Navbar;
 
 // Current implementation
-import professionalLogo from "../assets/STH_SE_turbo_final_light.png";
-import developerLogo from "../assets/STH_rally_turbo_final.png";
+import professionalLogo from "../assets/optimized/logo-professional.webp";
+import developerLogo from "../assets/optimized/logo-developer.webp";
 import RallyLogo from "./RallyLogo";
 
 const links = [
@@ -88,7 +88,7 @@ export default function Navbar({ activeSection, mode, onRallyOpen }) {
       <div className="nav-brand">
         {developer ? <RallyLogo src={developerLogo} onUnlock={onRallyOpen} /> : (
           <a className="nav-logo" href="#header" aria-label="Home">
-            <img src={professionalLogo} alt="S.T.H" />
+            <img src={professionalLogo} alt="S.T.H" width="256" height="171" decoding="async" />
           </a>
         )}
       </div>

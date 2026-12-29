@@ -71,7 +71,7 @@ Run `npm ci`, `npm run lint`, `npm run test:developer`, `npm run build`, and
 `npm run dev` from frontend/. The regression tests cover stage ordering, architecture
 data and server-rendered mode separation; they do not replace browser layout tests.
 Open the site and check idle hints, cancel a hold, complete a hold, verify the name
-appears during the veil, return via the navbar, and test touch/keyboard inputs.
+appears during the veil, return by clicking the developer portrait or using the footer exit, and test touch/keyboard inputs.
 Check both modes on desktop and phone: verify all six architecture reports open,
 the log contains all career activities, the portrait HUD follows movement and reports
 frame size, the PCB does not overlap the content, and the footer exit switches mode.
@@ -81,7 +81,7 @@ The site respects prefers-reduced-motion by suppressing distortion and sweep ani
 
 ## Developer appearance refinements
 
-- The Developer Mode navbar imports `src/assets/STH_rally_turbo_final.png`, with
+- The Developer Mode navbar imports the optimized WebP version of `src/assets/STH_rally_turbo_final.png`, with
   the same 50px width and 4px corner radius as the professional logo.
 - Both navigation lists wrap at narrow widths; the scroll hook measures the header
   height to keep section anchors and the hero clear of the fixed navigation.
@@ -116,6 +116,9 @@ The site respects prefers-reduced-motion by suppressing distortion and sweep ani
 - The professional opening loader text is unchanged. Developer entry has a separate
   cinematic sequence, with a large two-line name and a segmented progress track.
 
-To replace the developer portrait, edit only the `developerImage` import at the
-top of `src/components/PortraitReveal.jsx`. The same asset supplies its normal,
-bleed and glitch layers.
+To replace either portrait, replace its original file in `src/assets/` (developer:
+`My pic.png`, preserving transparency; professional: `My pic.jpg`) and regenerate
+the optimized variants using `python scripts/optimize-images.py` from frontend.
+Install Pillow first if needed: `python -m pip install Pillow`.
+The normal, bleed and glitch layers use the same responsive WebP sources.
+See [asset optimization](asset-optimization.md) for sizes and loading behavior.

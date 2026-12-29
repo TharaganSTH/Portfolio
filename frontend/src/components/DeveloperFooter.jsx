@@ -1,4 +1,4 @@
-import developerLogo from "../assets/STH_rally_turbo_final.png";
+import developerLogo from "../assets/optimized/logo-developer.webp";
 
 export default function DeveloperFooter({ onSwitch }) {
   return (

@@ -67,7 +67,7 @@ export default function RallyLogo({ src, onUnlock }) {
         }
       }}
     >
-      <img src={src} alt="S.T.H" draggable={false} />
+      <img src={src} alt="S.T.H" width="256" height="171" decoding="async" draggable={false} />
     </a>
   );
 }
