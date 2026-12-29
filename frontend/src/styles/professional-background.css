@@ -3,6 +3,14 @@
 html[data-mode="professional"] {
   --bg: #c3e2f5;
   --header-bg: #c3e2f5;
+
+  /* Ink, not transparency: maintain strong contrast even over darker waves. */
+  --text: #102b40;
+  --text-h: #0b2e47;
+  --muted: #24475f;
+  --accent-dark: #07527b;
+  --primary: #064e86;
+  --primary-hover: #06477f;
 }
 [data-mode="professional"] body {
   background: linear-gradient(145deg, #d2eaf8, #b6d9ef 50%, #c9e7fa);
@@ -32,4 +40,21 @@ html[data-mode="professional"] {
 }
 [data-mode="professional"] #footer {
   background: linear-gradient(180deg, #c7e3f4c9, #bcdcec);
+}
+
+/* The lighter Cormorant weights looked washed out over the water. Keep the
+   original font and hierarchy, but use its stronger 500 weight. */
+[data-mode="professional"] :is(.intro-name, .profile-card h3, .skill h3, .project h3, .timeline-card h3, .education-card h3, .activity-card h3, .footer-content h2) {
+  font-weight: 500;
+}
+[data-mode="professional"] #intro-text p {
+  font-size: 16px;
+  font-weight: 500;
+}
+/* White button labels need a deeper blue fill than the decorative cyan. */
+[data-mode="professional"] .download-btn {
+  background: linear-gradient(135deg, #075b9a, #086c9d);
+}
+[data-mode="professional"] .download-btn:hover {
+  background: linear-gradient(135deg, #06477f, #07527b);
 }

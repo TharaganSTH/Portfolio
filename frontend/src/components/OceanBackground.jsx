@@ -1,8 +1,10 @@
 import { useEffect, useRef } from "react";
 import { createWaterField, disturbWater, oceanColor, stepWater, waterReflection } from "../data/waterField";
+import { listenForTouchTaps } from "../data/touchTap";
 
 const FRAME_INTERVAL = 1000 / 30;
 const WAKE_STEPS = 150;
+const TOUCH_RIPPLE_STEPS = 90;
 
 export default function OceanBackground() {
   const canvasRef = useRef(null);
@@ -127,6 +129,16 @@ export default function OceanBackground() {
       schedule();
     }
 
+    function tap({ x, y }) {
+      if (!field) return;
+      // One circular disturbance, not a continuous finger trail while the
+      // visitor is scrolling. The original damped wave solver does the rest.
+      previousPoint = null;
+      disturbWater(field, x * field.width / cssWidth, y * field.height / cssHeight, 1.2, 3);
+      remaining = Math.max(remaining, TOUCH_RIPPLE_STEPS);
+      schedule();
+    }
+
     function leave() {
       // Existing waves keep travelling and settle naturally.
       previousPoint = null;
@@ -156,6 +168,11 @@ export default function OceanBackground() {
     }
 
     resize();
+    const stopTouchTaps = listenForTouchTaps({
+      within: canvas.closest(".portfolio-content"),
+      shouldAnimate: () => !reduced.matches && !document.hidden,
+      onTap: tap,
+    });
     window.addEventListener("pointermove", move, { passive: true });
     document.documentElement.addEventListener("pointerleave", leave);
     window.addEventListener("pointercancel", leave);
@@ -165,6 +182,7 @@ export default function OceanBackground() {
     document.addEventListener("visibilitychange", onVisibility);
     reduced.addEventListener("change", reset);
     return () => {
+      stopTouchTaps();
       cancelAnimationFrame(frame);
       window.removeEventListener("pointermove", move);
       document.documentElement.removeEventListener("pointerleave", leave);

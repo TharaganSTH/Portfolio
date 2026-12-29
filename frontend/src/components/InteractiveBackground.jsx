@@ -1,8 +1,10 @@
 import { useEffect, useRef } from "react";
 import { carbonLight, fieldDot, gridScrollOffset, FIELD_RADIUS, LIGHT_REACH } from "../data/pointerField";
+import { listenForTouchTaps } from "../data/touchTap";
 
 const CARBON_CARDS = ".profile-card, .skill, .project, .timeline-card, .education-card, .activity-card, .contact-box, .lab-panel";
 const LIGHT_PROPERTIES = ["--carbon-light-x", "--carbon-light-y", "--carbon-light-strength"];
+const TOUCH_PULSE_MS = 380;
 
 // One fixed, decorative canvas and one shared pointer. Neither effect requires
 // changing React state on every mouse event or installing a 3D library.
@@ -13,11 +15,13 @@ export default function InteractiveBackground() {
     const canvas = canvasRef.current;
     const context = canvas.getContext("2d");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const cards = [...canvas.closest(".portfolio-content").querySelectorAll(CARBON_CARDS)];
+    const portfolio = canvas.closest(".portfolio-content");
+    const cards = [...portfolio.querySelectorAll(CARBON_CARDS)];
     const litCards = new Set();
     const pointer = { x: 0, y: 0, strength: 0 };
     const target = { x: 0, y: 0, strength: 0 };
     let frame = 0;
+    let pulseTimer = 0;
     let width = 0;
     let height = 0;
     const spacing = 32;
@@ -158,8 +162,30 @@ export default function InteractiveBackground() {
       if (!frame && !document.hidden) frame = requestAnimationFrame(render);
     }
 
+    function clearPulse() {
+      window.clearTimeout(pulseTimer);
+      pulseTimer = 0;
+    }
+
+    function tap({ x, y }) {
+      // A touch has no hovering cursor. Keep the light at the actual tap
+      // location briefly and let the existing easing fade both materials.
+      clearPulse();
+      pointer.x = target.x = x;
+      pointer.y = target.y = y;
+      pointer.strength = Math.min(pointer.strength, .2);
+      target.strength = .9;
+      schedule();
+      pulseTimer = window.setTimeout(() => {
+        pulseTimer = 0;
+        target.strength = 0;
+        schedule();
+      }, TOUCH_PULSE_MS);
+    }
+
     function move(event) {
       if (reduced.matches || event.pointerType === "touch") return;
+      clearPulse();
       if (!target.strength && pointer.strength === 0) {
         pointer.x = event.clientX;
         pointer.y = event.clientY;
@@ -170,12 +196,17 @@ export default function InteractiveBackground() {
       schedule();
     }
 
-    function leave() {
+    function leave(event) {
+      // Touch pointerleave is emitted immediately after pointerup; it must
+      // not cut off the pulse that was just triggered by a valid tap.
+      if (event?.pointerType === "touch") return;
+      clearPulse();
       target.strength = 0;
       schedule();
     }
 
     function reset() {
+      clearPulse();
       cancelAnimationFrame(frame);
       frame = 0;
       pointer.strength = target.strength = 0;
@@ -195,6 +226,11 @@ export default function InteractiveBackground() {
     }
 
     resize();
+    const stopTouchTaps = listenForTouchTaps({
+      within: portfolio,
+      shouldAnimate: () => !reduced.matches && !document.hidden,
+      onTap: tap,
+    });
     window.addEventListener("pointermove", move, { passive: true });
     document.documentElement.addEventListener("pointerleave", leave);
     window.addEventListener("pointercancel", leave);
@@ -205,6 +241,8 @@ export default function InteractiveBackground() {
     reduced.addEventListener("change", reset);
 
     return () => {
+      stopTouchTaps();
+      clearPulse();
       cancelAnimationFrame(frame);
       window.removeEventListener("pointermove", move);
       document.documentElement.removeEventListener("pointerleave", leave);

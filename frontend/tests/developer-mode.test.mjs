@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { readFileSync } from "node:fs";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createServer } from "vite";
@@ -7,6 +8,64 @@ import { transitionTiming, DEVELOPER_BOOT_STAGES } from "../src/data/modeTransit
 import projectArchitecture from "../src/data/projectArchitecture.js";
 import { carbonLight, fieldDot, gridScrollOffset, pointerInfluence, FIELD_RADIUS, LIGHT_REACH } from "../src/data/pointerField.js";
 import { createWaterField, disturbWater, oceanColor, stepWater, waterReflection } from "../src/data/waterField.js";
+import { createTouchTapTracker, TAP_MAX_DISTANCE, TAP_MAX_DURATION } from "../src/data/touchTap.js";
+
+test("mobile background only responds to intentional single-finger taps", () => {
+  const tracker = createTouchTapTracker();
+  const event = (overrides = {}) => ({
+    pointerType: "touch", isPrimary: true, pointerId: 1,
+    clientX: 50, clientY: 100, timeStamp: 100,
+    ...overrides,
+  });
+
+  tracker.start(event());
+  assert.deepEqual(tracker.end(event({ clientX: 52, clientY: 98, timeStamp: 180 })), { x: 52, y: 98 });
+  assert.equal(tracker.end(event()), null);
+
+  // A page scroll or swipe is cancelled even if the finger returns to its origin.
+  tracker.start(event());
+  tracker.move(event({ clientY: 100 + TAP_MAX_DISTANCE + 1, timeStamp: 130 }));
+  assert.equal(tracker.end(event({ timeStamp: 180 })), null);
+
+  // Long holds are reserved for the portrait and rally logo.
+  tracker.start(event());
+  assert.equal(tracker.end(event({ timeStamp: 100 + TAP_MAX_DURATION + 1 })), null);
+
+  tracker.start(event());
+  tracker.cancel();
+  assert.equal(tracker.end(event({ timeStamp: 180 })), null);
+
+  // Pinch/multi-touch, mouse input, and a different pointer cannot create a ripple.
+  tracker.start(event());
+  tracker.start(event({ pointerId: 2, isPrimary: false }));
+  assert.equal(tracker.end(event({ timeStamp: 180 })), null);
+  tracker.start(event({ pointerType: "mouse" }));
+  assert.equal(tracker.end(event({ pointerType: "mouse", timeStamp: 180 })), null);
+  tracker.start(event());
+  assert.equal(tracker.end(event({ pointerId: 2, timeStamp: 180 })), null);
+  tracker.cancel();
+});
+
+test("professional text keeps readable contrast over even the darkest water reflection", () => {
+  const css = readFileSync(new URL("../src/styles/professional-background.css", import.meta.url), "utf8");
+  function luminance(rgb) {
+    const channel = rgb.map((value) => {
+      const s = value / 255;
+      return s <= .04045 ? s / 12.92 : ((s + .055) / 1.055) ** 2.4;
+    });
+    return channel[0] * .2126 + channel[1] * .7152 + channel[2] * .0722;
+  }
+  function color(name) {
+    const hex = css.match(new RegExp(`--${name}: #([0-9a-f]{6})`, "i"))[1];
+    return hex.match(/../g).map((pair) => parseInt(pair, 16));
+  }
+  // The water solver's base minimum and maximum negative reflection.
+  const darkestWater = luminance([159, 199, 230]);
+  for (const name of ["text", "text-h", "muted", "accent-dark", "primary", "primary-hover"]) {
+    assert.ok((darkestWater + .05) / (luminance(color(name)) + .05) >= 4.5, name);
+  }
+});
+
 import {
   RALLY_IGNITION_STAGES, RALLY_BOOT_MS, RALLY_TAP_WINDOW_MS, RALLY_LIGHT_COUNT,
   RALLY_GO_MIN_MS, RALLY_GO_MAX_MS, rallyTap, rallySchedule, rallyResult, validRallyBest,
