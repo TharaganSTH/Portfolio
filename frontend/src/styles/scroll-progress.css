@@ -126,8 +126,10 @@
 @media (max-width: 720px) {
   .floating-scroll { right: max(10px, env(safe-area-inset-right, 0px)); bottom: max(10px, env(safe-area-inset-bottom, 0px)); }
   .scroll-ring { width: 54px; height: 54px; }
-  .floating-scroll--developer { width: 100px; padding: 5px; }
+  .floating-scroll--developer { width: 78px; padding: 4px; gap: 2px; }
+  .floating-scroll--developer .speedometer-value { font-size: 15px; }
   .speedometer-top { min-height: 44px; }
+  .floating-scroll--developer .speedometer-top svg { width: 24px; height: 22px; }
   /* Keep the last line in the footer visible when the visitor reaches the bottom. */
   .portfolio-content #footer { padding-bottom: max(74px, calc(env(safe-area-inset-bottom, 0px) + 64px)); }
   [data-mode="developer"] .portfolio-content #footer { padding-bottom: max(130px, calc(env(safe-area-inset-bottom, 0px) + 120px)); }
