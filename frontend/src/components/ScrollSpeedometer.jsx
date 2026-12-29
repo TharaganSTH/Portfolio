@@ -30,17 +30,8 @@ export default function ScrollSpeedometer({ gaugeRef, onRallyOpen }) {
   }
 
   return (
-    <div className="speedometer">
-      <button
-        type="button"
-        className="speedometer-dial"
-        ref={gaugeRef}
-        title="Page progress"
-        aria-label="Page progress: 0 percent. Activate three times for a hidden detail."
-        aria-haspopup="dialog"
-        onClick={activate}
-        onKeyDown={(event) => { if (event.repeat && (event.key === " " || event.key === "Enter")) event.preventDefault(); }}
-      >
+    <div className="speedometer" ref={gaugeRef}>
+      <div className="speedometer-face" aria-hidden="true">
         <svg viewBox="0 -7 104 76" aria-hidden="true" focusable="false">
           <defs>
             <linearGradient id="speedometer-gradient" x1="0" y1="0" x2="1" y2="0">
@@ -65,7 +56,19 @@ export default function ScrollSpeedometer({ gaugeRef, onRallyOpen }) {
           <text x="52" y="60" textAnchor="middle" className="speedometer-value" data-gauge-value="">0%</text>
           <text x="52" y="67" textAnchor="middle" className="speedometer-caption">PAGE</text>
         </svg>
-      </button>
+      </div>
+      {/* Decorative scale is separate from the accessible, full-size action.
+          Screen readers announce the current percentage, not each tick mark. */}
+      <button
+        type="button"
+        className="speedometer-dial"
+        data-gauge-action=""
+        title="Page progress"
+        aria-label="0% page progress. Activate three times for a hidden detail."
+        aria-haspopup="dialog"
+        onClick={activate}
+        onKeyDown={(event) => { if (event.repeat && (event.key === " " || event.key === "Enter")) event.preventDefault(); }}
+      />
     </div>
   );
 }

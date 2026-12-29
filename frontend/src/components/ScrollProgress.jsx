@@ -47,7 +47,7 @@ export default function ScrollProgress({ mode, progressRef, onRallyOpen }) {
   return (
     <div className="floating-scroll floating-scroll--professional">
       <button type="button" className="scroll-ring" ref={progressRef} onClick={backToTop}
-        title="Back to top" aria-label="Page progress: 0 percent. Back to top.">
+        title="Back to top" aria-label="0% page progress. Back to top.">
         <svg className="scroll-ring-track" viewBox="0 0 60 60" aria-hidden="true" focusable="false">
           <circle className="scroll-ring-base" cx="30" cy="30" r="26" />
           <circle className="scroll-ring-fill" cx="30" cy="30" r="26" pathLength="100"

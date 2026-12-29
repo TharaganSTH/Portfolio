@@ -17,7 +17,7 @@ function Footer({ mode, onSwitch }) {
       <div className="footer-content">
         <p className="footer-label">Available for opportunities</p>
 
-        <h2>Let&apos;s build something meaningful.</h2>
+        <h2 tabIndex={-1}>Let&apos;s build something meaningful.</h2>
 
         <div className="footer-links">
           <a href="mailto:tharagan05@gmail.com">Email</a>

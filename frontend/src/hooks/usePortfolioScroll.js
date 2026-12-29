@@ -24,7 +24,8 @@ export default function usePortfolioScroll(mode, setActiveSection, progressRef) 
         const action = mode === "developer"
           ? "Activate three times for a hidden detail."
           : "Back to top.";
-        progress.setAttribute("aria-label", `Page progress: ${rounded} percent. ${action}`);
+        const control = progress.querySelector("[data-gauge-action]") ?? progress;
+        control.setAttribute("aria-label", `${rounded}% page progress. ${action}`);
       }
       if (nav) root.style.setProperty("--nav-height", `${nav.offsetHeight}px`);
 
@@ -57,6 +58,16 @@ export default function usePortfolioScroll(mode, setActiveSection, progressRef) 
       }, { rootMargin: "0px 0px -10% 0px", threshold: 0 });
       reveals.forEach((el) => observer.observe(el));
     }
+    // Focus must not land on an invisible card while keyboard users navigate.
+    function revealFocused(event) {
+      for (const el of reveals) {
+        if (el.contains(event.target)) {
+          el.classList.add("reveal-visible");
+          observer?.unobserve(el);
+        }
+      }
+    }
+    document.addEventListener("focusin", revealFocused);
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     const resize = "ResizeObserver" in window ? new ResizeObserver(schedule) : null;
@@ -66,6 +77,7 @@ export default function usePortfolioScroll(mode, setActiveSection, progressRef) 
     // Changing mode adds/removes the lab. Rebind observers without resetting scroll.
     return () => {
       cancelAnimationFrame(frame);
+      document.removeEventListener("focusin", revealFocused);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
       resize?.disconnect();

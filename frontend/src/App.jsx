@@ -594,6 +594,7 @@ function App() {
     !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [rallyOpen, setRallyOpen] = useState(false);
   const progressRef = useRef(null);
+  const switchOrigin = useRef(null);
   const { mode, transition, switchMode } = usePortfolioMode();
   const developer = mode === "developer";
 
@@ -604,11 +605,24 @@ function App() {
 
   usePortfolioScroll(mode, setActiveSection, progressRef);
 
+  useEffect(() => {
+    if (transition || !switchOrigin.current) return;
+    const selector = switchOrigin.current;
+    switchOrigin.current = null;
+    const target = document.querySelector(selector) ?? document.getElementById("main-content");
+    target?.focus({ preventScroll: true });
+  }, [transition, mode]);
+
   function openRally() {
     if (developer && !transition && !loading) setRallyOpen(true);
   }
 
   function changeMode(target) {
+    if (transition || target === mode) return;
+    // The clicked control is temporarily inert during the transition. Restore
+    // focus where the visitor switched rather than jumping down the page.
+    switchOrigin.current = document.activeElement?.closest("#footer")
+      ? "#footer h2" : ".portrait-trigger";
     setRallyOpen(false);
     switchMode(target);
   }
@@ -616,7 +630,7 @@ function App() {
   return (
     <>
       {loading && (
-        <div id="opening-loader">
+        <div id="opening-loader" role="status" aria-live="polite">
           <div className="loader-content">
             <p>— Portfolio —</p>
             <h1>Tharagan Sivanesathurai</h1>
@@ -625,9 +639,10 @@ function App() {
         </div>
       )}
       <div className="portfolio-content" inert={Boolean(transition) || loading}>
+        <a className="skip-link" href="#main-content">Skip to content</a>
         <Navbar activeSection={activeSection} mode={mode} onRallyOpen={openRally} />
         {developer ? <InteractiveBackground /> : <OceanBackground />}
-        <main>
+        <main id="main-content" tabIndex={-1}>
           {developer && <CircuitBackplane />}
           <Header mode={mode} ready={!loading && !transition} onSwitch={changeMode} />
           <CareerProfile />

@@ -13,6 +13,32 @@ section[id] { scroll-margin-top: calc(var(--nav-height, 64px) + 16px); }
   outline-offset: 4px;
 }
 
+/* Keyboard-only skip action and immediate reveal for focused content. */
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 1050;
+  padding: 12px 16px;
+  color: var(--text);
+  background: var(--surface);
+  border: 2px solid var(--accent-dark);
+  border-radius: 4px;
+  transform: translateY(calc(-100% - 20px));
+  text-decoration: none;
+  font-weight: 700;
+}
+.skip-link:focus { transform: none; }
+:where(a, button, input, summary, [tabindex]):focus-visible {
+  scroll-margin-block-start: calc(var(--nav-height, 64px) + 12px);
+}
+:is(.skill, .project, .timeline-card, .education-card, .activity-card):focus-within,
+.section:focus-within :is(.section-label, h2) {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
 html[data-mode="developer"] {
   color-scheme: dark;
   --bg: #07111b;

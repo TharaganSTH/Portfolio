@@ -10,6 +10,20 @@ import { advancePointerFrame, carbonLight, fieldDot, gridScrollOffset, pointerIn
 import { createWaterField, disturbWater, oceanColor, stepWater, waterReflection } from "../src/data/waterField.js";
 import { createTouchTapTracker, TAP_MAX_DISTANCE, TAP_MAX_DURATION } from "../src/data/touchTap.js";
 
+import { DEFAULT_SITE_URL, normalizeSiteUrl, replaceSiteUrl } from "../scripts/site-metadata.mjs";
+
+test("social metadata is generated using a canonical deployment URL", () => {
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const output = replaceSiteUrl(html, DEFAULT_SITE_URL);
+  assert.ok(!output.includes("%SITE_URL%"));
+  assert.ok(output.includes('rel="canonical" href="https://tharagan-portfolio.vercel.app/"'));
+  assert.ok(output.includes('content="https://tharagan-portfolio.vercel.app/Graph-Image-me.png"'));
+  assert.ok(replaceSiteUrl(html,"https://example.org/portfolio/").includes("https://example.org/portfolio/Graph-Image-me.png"));
+  for (const invalid of ["javascript:alert(1)", "https://user:password@example.org", "https://example.org/?q=x", "https://example.org/#a"]) {
+    assert.throws(() => normalizeSiteUrl(invalid));
+  }
+});
+
 test("responsive image variants meet the portfolio asset budget", () => {
   const asset = (name) => readFileSync(new URL("../src/assets/optimized/" + name, import.meta.url));
   let total = 0;

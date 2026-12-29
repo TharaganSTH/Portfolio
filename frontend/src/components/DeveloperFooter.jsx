@@ -7,7 +7,7 @@ export default function DeveloperFooter({ onSwitch }) {
         <div className="footer-workspace">
           <img src={developerLogo} alt="STH" width="54" height="54" />
           <div>
-            <h2>Tharagan Sivanesathurai.</h2>
+            <h2 tabIndex={-1}>Tharagan Sivanesathurai.</h2>
             <p>Software engineering · IoT · Motorsport</p>
           </div>
         </div>
