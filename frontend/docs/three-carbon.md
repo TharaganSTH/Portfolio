@@ -6,11 +6,12 @@ professional ocean, developer grid, or portfolio content.
 
 ## What changed and why
 
-- `src/three/carbonShader.js`: a procedural GLSL over/under weave with alternating
-  diagonally oriented rounded strands. Each fragment calculates a surface normal,
-  directional specular reflection and contact shadows. The mouse acts like a
-  local light; unlike a white gradient overlay, it changes the reflection of
-  individual strands. No new images or external textures are needed.
+- `src/three/carbonShader.js`: a procedural GLSL 2-over-2-under twill weave
+  with staggered 6×12 CSS-pixel flattened tows. Each fragment calculates a surface
+  normal, directional specular reflection and contact shadows. The mouse acts
+  like a local light, changing the reflection of individual bundles. A separate,
+  continuous clear-coat lobe reflects across their seams. No new images or
+  external textures are needed.
 - `src/three/carbonRenderer.js`: one transparent, viewport-sized Three.js
   renderer paints card interiors; DOM content and borders remain above it.
   Offscreen cards are not drawn, geometry is shared, pixel density is capped
@@ -68,3 +69,33 @@ These frame samples use the regular fallback on the headless software renderer,
 not the forced WebGL shader. One long task was recorded on mobile in this run.
 They are not exact A/B figures because the installed Vite version also changed
 to match the existing lockfile. Real GPU frame pacing still needs testing.
+
+
+## Reference-inspired twill refinement
+
+The supplied material preview showed a dark, polished 2x2 twill beneath a
+smooth resin coat. The previous 4.6 px checker weave was replaced with an
+alternating two-over/two-under arrangement. Two adjacent cells join into a
+single flattened tow without a seam between them. Wider specular bands and
+a separate coat lobe emphasize the alternating orientations while the
+brightness is bounded for readable text. The pattern itself stays fixed as
+the pointer moves the simulated light over it.
+
+The GPU canvas now sits between the alternating section background washes
+and their DOM contents. This keeps the material charcoal rather than tinting
+it blue; the section washes, green hover outlines and surrounding grid remain
+unchanged. The original CSS weave still serves the mobile, reduced-motion
+and unsupported-GPU fallback and can be selected explicitly with
+`?carbon=css`. No marketplace shader, textures or video pixels are incorporated.
+Only the visual appearance informed the original procedural material.
+
+The reference is a rotating sphere with strong environment reflections. On
+the portfolio's flat cards, the light is instead cursor-controlled and
+intentionally less bright so content remains readable. Final appearance on
+physical hardware is for the owner to review before changing Dev.
+
+A Chromium software-WebGL visual smoke check rendered five skill cards
+without GL or JavaScript errors. Sampling the same unobstructed left/right
+regions of a card confirmed that the lighter area followed the cursor to
+each side; the heading remained visible. Simulating context loss restored
+the CSS fallback. This checks rendering correctness, not real-GPU FPS.

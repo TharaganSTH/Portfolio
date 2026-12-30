@@ -176,7 +176,10 @@ try {
       return {
         error: gl.getError(), ignoredByAT: canvas.getAttribute("aria-hidden") === "true",
         transparentCard: getComputedStyle(el).backgroundColor === "rgba(0, 0, 0, 0)",
-        aboveCanvas: Number(getComputedStyle(el.closest("section")).zIndex) > Number(getComputedStyle(canvas).zIndex),
+        // The section itself must not isolate its background above the material.
+        aboveCanvas: getComputedStyle(el.closest("section")).zIndex === "auto" &&
+          getComputedStyle(el.closest("section")).transform === "none" &&
+          Number(getComputedStyle(el.closest("#skills-list")).zIndex) > Number(getComputedStyle(canvas).zIndex),
         heading: el.querySelector("h3").textContent,
         pixels: canvas.width * canvas.height,
       };

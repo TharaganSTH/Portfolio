@@ -479,23 +479,28 @@ html[data-mode="developer"] {
 
 
 
-/* Three.js material layer. It paints only visible card interiors, above the
-   grid but beneath section content, including text and card outlines. */
+/* Three.js material layer. Paint card interiors above section background
+   washes but below the DOM content. This preserves neutral polished carbon
+   rather than tinting it navy on every other section. */
 .developer-carbon-canvas {
   position: fixed;
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 0;
+  z-index: 1;
   pointer-events: none;
 }
 [data-mode="developer"] main[data-carbon-webgl="true"] > section {
   position: relative;
-  z-index: 1;
+  z-index: auto;
+  /* The global reveal-visible class adds translateY(0), which creates a
+     stacking context even though the section has not moved. Keep the
+     actual reveal animation on headings and cards, not the section wrapper. */
+  transform: none;
 }
-[data-mode="developer"] main[data-carbon-webgl="true"] #lab > * {
+[data-mode="developer"] #main-content[data-carbon-webgl="true"] > section > * {
   position: relative;
-  z-index: 1;
+  z-index: 2;
 }
 [data-mode="developer"] [data-carbon-rendered="true"] {
   background: transparent !important;
